@@ -2,8 +2,10 @@
 """Regenerate the LessWrong feed in index.html (Research section).
 
 A post is listed when Kyle O'Brien is an author, or when every author is on
-the Geodesic team. Posts are pulled from the SOURCES users' LessWrong pages
-(including posts they co-author), newest first. Tags, full bylines,
+the Geodesic team. The "include" and "exclude" maps in the JSON file override
+that rule for individual posts (e.g. a joint post that says it is Geodesic
+work but has an outside co-author). Posts are pulled from the SOURCES users'
+LessWrong pages (including posts they co-author), newest first. Tags, full bylines,
 affiliations and linked papers come from scripts/writing_feed.json, which
 must have an entry for every post that is listed.
 
@@ -79,6 +81,8 @@ def lw_authors(p):
 def keep(p):
     if p["_id"] in META.get("exclude", {}):
         return False
+    if p["_id"] in META.get("include", {}):
+        return True
     names = [norm(a) for a in lw_authors(p)]
     return ALWAYS_INCLUDE in names or all(n in TEAM for n in names)
 
