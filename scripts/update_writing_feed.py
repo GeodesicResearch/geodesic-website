@@ -4,7 +4,8 @@
 A post is listed when Kyle O'Brien is an author, or when every author is on
 the Geodesic team. The "include" and "exclude" maps in the JSON file override
 that rule for individual posts (e.g. a joint post that says it is Geodesic
-work but has an outside co-author). Posts are pulled from the SOURCES users'
+work but has an outside co-author); "include" posts are fetched by id, so
+they may be on any LessWrong account. Posts are pulled from the SOURCES users'
 LessWrong pages (including posts they co-author), newest first. Tags, full bylines,
 affiliations and linked papers come from scripts/writing_feed.json, which
 must have an entry for every post that is listed.
@@ -71,6 +72,13 @@ def fetch_posts():
         for p in data["posts"]["results"]:
             if not p.get("draft") and not p.get("shortform"):
                 posts[p["_id"]] = p
+    # Posts forced in by "include" are fetched by id, so they can live on any account.
+    for pid in META.get("include", {}):
+        if pid not in posts:
+            p = gql('{ post(input:{selector:{_id:"%s"}}){ result{ _id title slug postedAt draft shortform '
+                    'user{displayName} coauthors{displayName} } } }' % pid)["post"]["result"]
+            if p and not p.get("draft"):
+                posts[pid] = p
     return sorted(posts.values(), key=lambda p: p["postedAt"], reverse=True)
 
 

@@ -2,7 +2,8 @@
   "_readme": "Metadata for scripts/update_writing_feed.py, which LessWrong cannot supply. 'roster' gives each person's default affiliation(s). 'include' and 'exclude' map a post id to the reason it is forced in or out of the feed regardless of who wrote it. 'posts' is keyed by LessWrong post id: 'tag' is Empirics, Conceptual or Strategy; 'authors' is the full byline in order (a name, or {name, aff} to override the roster for that post); 'artifact' is an optional linked paper or other output.",
   "tags": ["Empirics", "Conceptual", "Strategy"],
   "include": {
-    "qqyxTYssqLgFsjvJu": "Knowledge of graders… is a Geodesic and Arrow Research collaboration; Lennie Wells is not on the team list"
+    "qqyxTYssqLgFsjvJu": "Knowledge of graders… is a Geodesic and Arrow Research collaboration; Lennie Wells is not on the team list",
+    "n5htoDGvKKJFAjji2": "Constitutional Midtraining is a Geodesic and University of Oxford paper (Cameron Tice, Puria Radmard); posted on Desiree Cho's account"
   },
   "exclude": {
     "FogmcDHA6AdMGukum": "“Alignment Engineering” vs. “Misalignment Science”, left off by request",
@@ -22,6 +23,19 @@
     "David Demitri Africa": ["UK AI Security Institute"]
   },
   "posts": {
+    "n5htoDGvKKJFAjji2": {
+      "tag": "Empirics",
+      "authors": [
+        {"name": "Desiree Cho", "aff": ["University of Oxford"]},
+        "Cameron Tice",
+        {"name": "Bernie Hogan", "aff": ["University of Oxford"]},
+        {"name": "Hunar Batra", "aff": ["University of Oxford"]},
+        "Puria Radmard",
+        {"name": "Jun Zhao", "aff": ["University of Oxford"]},
+        {"name": "Nigel Shadbolt", "aff": ["University of Oxford"]}
+      ],
+      "artifact": {"kind": "paper", "label": "Paper", "url": "https://www.alphaxiv.org/abs/2607.26654"}
+    },
     "qqyxTYssqLgFsjvJu": {
       "tag": "Empirics",
       "authors": [
@@ -48,7 +62,7 @@
         "Kyle O'Brien", "Edward James Young", "Puria Radmard", "Nathalie Kirch", "Cameron Tice",
         "Tomek Korbak", "David Demitri Africa"
       ],
-      "artifact": {"kind": "paper", "label": "Paper", "url": "https://arxiv.org/abs/2609.15886"}
+      "artifact": {"kind": "paper", "label": "Paper", "url": "https://www.alphaxiv.org/abs/2609.15886"}
     },
     "5KHLQkW8M87FzbM5a": {
       "tag": "Conceptual",
@@ -72,7 +86,7 @@
         "David Demitri Africa",
         "Kyle O'Brien"
       ],
-      "artifact": {"kind": "paper", "label": "Paper", "url": "https://arxiv.org/abs/2601.10160"}
+      "artifact": {"kind": "paper", "label": "Paper", "url": "https://www.alphaxiv.org/abs/2601.10160"}
     }
   }
 }
