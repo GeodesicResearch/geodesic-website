@@ -76,7 +76,7 @@
     a {
       color: var(--accent);
       text-decoration: none;
-      transition: color 0.25s ease;
+      transition: color 0.15s ease;
     }
 
     a:hover {
@@ -106,7 +106,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      transition: background 0.4s ease, box-shadow 0.4s ease, padding 0.4s ease;
+      transition: background 0.12s ease, box-shadow 0.12s ease, padding 0.12s ease;
     }
 
     nav.scrolled {
@@ -150,7 +150,7 @@
       font-weight: 500;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      transition: color 0.25s ease;
+      transition: color 0.15s ease;
     }
 
     .nav-links a:hover {
@@ -202,8 +202,8 @@
       letter-spacing: -0.02em;
       margin-bottom: 1.5rem;
       opacity: 0;
-      transform: translateY(24px);
-      animation: fadeUp 0.9s ease 0.15s forwards;
+      transform: translateY(12px);
+      animation: fadeUp 0.4s ease-out 0.05s forwards;
     }
 
     .page-title em {
@@ -218,8 +218,31 @@
       color: var(--text-muted);
       line-height: 1.75;
       opacity: 0;
-      transform: translateY(16px);
-      animation: fadeUp 0.8s ease 0.35s forwards;
+      transform: translateY(8px);
+      animation: fadeUp 0.35s ease-out 0.12s forwards;
+    }
+
+    .page-disclaimer {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      background: rgba(235, 227, 217, 0.4);
+      border: 1px solid var(--bg-warm);
+      border-radius: 2px;
+      opacity: 0;
+      animation: fadeUp 0.35s ease-out 0.18s forwards;
+    }
+
+    .page-disclaimer svg {
+      flex: none;
+      width: 15px;
+      height: 15px;
+      margin-top: 0.12rem;
     }
 
     .page-lede .formula-inline {
@@ -356,7 +379,7 @@
       background: #fff;
       border: 1px solid var(--line);
       border-radius: 2px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
     }
 
     .input-wrap:focus-within {
@@ -466,7 +489,7 @@
       padding: 0.42rem 0.75rem;
       border-radius: 1px;
       cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease;
+      transition: background 0.12s ease, color 0.12s ease;
     }
 
     .seg button:hover {
@@ -488,22 +511,71 @@
     }
 
     /* Stages */
-    .stage-toolbar {
+    .stage-intro {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .stage-sum {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem 1rem;
-      margin-bottom: 1rem;
+      gap: 1rem;
+      margin-top: 0.75rem;
+      padding: 0.85rem 1.1rem;
+      background: rgba(235, 227, 217, 0.35);
+      border: 1px solid var(--bg-warm);
+      border-top: 2px solid var(--text);
+      border-radius: 2px;
     }
 
-    .stage-toolbar .label {
-      font-size: 0.8rem;
+    .stage-sum-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stage-sum-expr {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-sum-expr .term {
+      white-space: nowrap;
+    }
+
+    .stage-sum-expr .swatch {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--seg);
+      margin-right: 0.3rem;
+      vertical-align: 0.05em;
+    }
+
+    .stage-sum-value {
+      font-family: var(--font-display);
+      font-size: 1.7rem;
       font-weight: 600;
+      line-height: 1.1;
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: lining-nums tabular-nums;
     }
 
-    .total-field {
-      margin-bottom: 1rem;
+    .stage-sum-value small {
+      display: block;
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
     }
 
     .stage {
@@ -546,7 +618,7 @@
       border-bottom: 1px dashed transparent;
       padding: 0.1rem 0;
       outline: none;
-      transition: border-color 0.2s ease;
+      transition: border-color 0.12s ease;
     }
 
     .stage-name:hover {
@@ -569,7 +641,7 @@
       background: none;
       color: var(--text-muted);
       cursor: pointer;
-      transition: border-color 0.2s ease, color 0.2s ease;
+      transition: border-color 0.12s ease, color 0.12s ease;
     }
 
     .icon-btn:hover:not(:disabled) {
@@ -643,7 +715,7 @@
       padding: 0.62rem 1rem;
       border-radius: 2px;
       cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
     }
 
     .btn-line:hover:not(:disabled) {
@@ -690,7 +762,7 @@
       color: var(--accent);
       background: color-mix(in srgb, var(--accent) 6%, transparent);
       cursor: pointer;
-      transition: background 0.2s ease;
+      transition: background 0.12s ease;
     }
 
     .chip:hover {
@@ -805,28 +877,53 @@
       margin-bottom: 0.6rem;
     }
 
+    .share-chart + .share-chart {
+      margin-top: 1rem;
+    }
+
     .share-bar {
       position: relative;
       display: flex;
+      align-items: flex-end;
       gap: 2px;
-      height: 14px;
     }
 
-    .share-seg {
+    .share-col {
       flex-basis: 0;
       min-width: 3px;
-      height: 100%;
-      background: var(--seg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       cursor: default;
       outline-offset: 2px;
     }
 
-    .share-seg:first-child {
+    .share-num {
+      font-size: 0.76rem;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--text);
+      white-space: nowrap;
+      margin-bottom: 0.3rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .share-num.tight {
+      visibility: hidden;
+    }
+
+    .share-seg {
+      width: 100%;
+      height: 14px;
+      background: var(--seg);
+    }
+
+    .share-col:first-child .share-seg {
       border-top-left-radius: 4px;
       border-bottom-left-radius: 4px;
     }
 
-    .share-seg:last-child {
+    .share-col:last-child .share-seg {
       border-top-right-radius: 4px;
       border-bottom-right-radius: 4px;
     }
@@ -855,11 +952,6 @@
       flex: none;
     }
 
-    .share-legend .pct {
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
     .tooltip {
       position: fixed;
       z-index: 200;
@@ -873,7 +965,7 @@
       max-width: 260px;
       opacity: 0;
       transform: translateY(4px);
-      transition: opacity 0.12s ease, transform 0.12s ease;
+      transition: opacity 0.08s ease, transform 0.08s ease;
     }
 
     .tooltip.show {
@@ -1206,7 +1298,7 @@
       align-items: center;
       justify-content: center;
       color: var(--text-muted);
-      transition: all 0.25s ease;
+      transition: all 0.15s ease;
     }
 
     .footer-social-link:hover {
@@ -1261,7 +1353,7 @@
         font-size: 0.85rem;
         line-height: 1.35;
         transform: translateY(150%);
-        transition: transform 0.3s ease;
+        transition: transform 0.18s ease-out;
       }
 
       .mobile-summary.show {
@@ -1448,6 +1540,16 @@
         grid-template-columns: minmax(0, 1fr);
       }
 
+      .stage-sum {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.4rem;
+      }
+
+      .stage-sum-value {
+        text-align: left;
+      }
+
       .result-stats {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       }
@@ -1467,7 +1569,8 @@
       }
 
       .page-title,
-      .page-lede {
+      .page-lede,
+      .page-disclaimer {
         animation: none;
         opacity: 1;
         transform: none;
@@ -1519,6 +1622,10 @@
       <p class="section-label">Tools &middot; Compute Estimation</p>
       <h1 class="page-title">Training Cost <em>Calculator</em></h1>
       <p class="page-lede">Estimate the GPU-hours, wall-clock time and cost of an LLM training run from the standard approximation <span class="formula-inline">C ≈ 6·N·D</span>. Chain together stages, such as pretraining, midtraining and SFT, each with its own token budget and efficiency.</p>
+      <p class="page-disclaimer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <span>This page was AI-generated with human guidance. Check important figures against the <a href="#sources">cited sources</a>.</span>
+      </p>
     </div>
   </header>
 
@@ -1605,22 +1712,15 @@
               <h2 class="panel-title"><small>Step 3</small>Training stages</h2>
             </div>
             <div class="panel-body">
-              <div class="stage-toolbar">
-                <span class="label" id="modeLabel">Size each stage by</span>
-                <div class="seg" role="group" aria-labelledby="modeLabel" id="modeSeg">
-                  <button type="button" data-v="tokens">Tokens</button>
-                  <button type="button" data-v="share">Share of total</button>
-                </div>
-              </div>
-              <div class="field total-field" id="totalField">
-                <label for="totalTokens">Total tokens across all stages</label>
-                <div class="input-wrap" id="totalWrap">
-                  <input id="totalTokens" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 1T">
-                  <span class="affix">tokens</span>
-                </div>
-                <p class="hint" id="totalHint"></p>
-              </div>
+              <p class="stage-intro">Each stage trains on its own tokens. The stages run one after another, and their tokens, compute, GPU-hours and cost add up to the run's total.</p>
               <div id="stages"></div>
+              <div class="stage-sum" id="stageSum" aria-live="polite">
+                <div>
+                  <p class="stage-sum-label">Total tokens</p>
+                  <p class="stage-sum-expr" id="stageSumExpr"></p>
+                </div>
+                <p class="stage-sum-value" id="stageSumValue">—</p>
+              </div>
               <button type="button" class="btn-line btn-add" id="addStage">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                 Add stage
@@ -1667,8 +1767,14 @@
               </div>
             </div>
             <div class="share" id="shareBlock">
-              <p class="share-title">GPU-hours by stage</p>
-              <div class="share-bar" id="shareBar" role="img" aria-label="GPU-hours by stage"></div>
+              <div class="share-chart">
+                <p class="share-title" id="shareBarTitle">GPU-hours by stage</p>
+                <div class="share-bar" id="shareBar" role="group" aria-labelledby="shareBarTitle"></div>
+              </div>
+              <div class="share-chart">
+                <p class="share-title" id="wallBarTitle">Wall-clock days by stage</p>
+                <div class="share-bar" id="wallBar" role="group" aria-labelledby="wallBarTitle"></div>
+              </div>
               <ul class="share-legend" id="shareLegend"></ul>
             </div>
             <ul class="warnings" id="warnings"></ul>
@@ -1750,7 +1856,7 @@
             <li><strong>Midtraining</strong> (sometimes called annealing): a shorter phase on higher-quality, domain-specific or long-context data.</li>
             <li><strong>Supervised fine-tuning (SFT)</strong>: training on instruction and chat data. Count every token in the packed sequences, including prompt tokens masked out of the loss, because they still go through the forward and backward passes.</li>
           </ul>
-          <p>Stages often run at different efficiencies. Steady-state pretraining is the easiest to optimise. Long-context midtraining and short, variable-length SFT examples usually achieve lower MFU. The calculator estimates each stage separately, then sums GPU-hours, wall-clock time and cost. You can size stages in absolute tokens or as shares of a total, and give a stage its own GPU type and count.</p>
+          <p>Stages often run at different efficiencies. Steady-state pretraining is the easiest to optimise. Long-context midtraining and short, variable-length SFT examples usually achieve lower MFU. The calculator estimates each stage separately, then adds them up: the run's tokens, compute, GPU-hours, wall-clock time and cost are the sums over its stages. Any stage can also have its own GPU type and count.</p>
           <p>For scale, Chinchilla's compute-optimal ratio is about 20 tokens per parameter<sup class="cite"><a href="#src-chinchilla">[4]</a></sup>. Modern models are trained far past that, because a smaller model trained for longer is cheaper to serve. Llama 3 8B saw about 15T tokens, roughly 1,900 per parameter<sup class="cite"><a href="#src-llama3">[6]</a></sup>.</p>
           <p><strong>Reinforcement learning</strong> stages don't fit 6·N·D well. Most of their compute goes to generating rollouts, which is inference: about 2N FLOPs per generated token, usually at much lower utilisation than training. Estimate those separately.</p>
         </div>
@@ -1930,6 +2036,7 @@
       </div>
       <div class="footer-bottom">
         <p style="margin: 0; line-height: 1.7;">Geodesic Research is a project of <a href="https://find-and-update.company-information.service.gov.uk/company/13653958" target="_blank" rel="noopener">Meridian Impact CIC</a>, a UK not-for-profit community interest company at Companies House (company number 13653958) with US 501(c)(3) equivalency.</p>
+        <p style="margin: 0;">This calculator page was AI-generated with human guidance.</p>
         <p style="margin: 0;">&copy; 2026, Geodesic / Meridian CIC. All rights reserved.</p>
       </div>
     </div>
@@ -2147,36 +2254,36 @@
       return { gpu: gpu, count: count, price: price === undefined ? presetPrice(gpu) : price, custom: 1000 };
     }
 
-    function makeStage(name, tokens, share, mfu) {
-      return { name: name, tokens: tokens, share: share, eff: 'mfu', mfu: mfu, obs: null, own: false, hw: null };
+    function makeStage(name, tokens, mfu) {
+      return { name: name, tokens: tokens, eff: 'mfu', mfu: mfu, obs: null, own: false, hw: null };
     }
 
     const EXAMPLES = {
       staged: function () {
         return {
-          params: '8B', mode: 'share', total: '1T', precision: 'bf16',
+          params: '8B', precision: 'bf16',
           hw: makeHw(DEFAULT_GPU, 256),
           stages: [
-            makeStage('Pretraining', '800B', 80, 40),
-            makeStage('Midtraining', '100B', 10, 30),
-            makeStage('SFT', '100B', 10, 30)
+            makeStage('Pretraining', '800B', 40),
+            makeStage('Midtraining', '100B', 30),
+            makeStage('SFT', '100B', 30)
           ]
         };
       },
       deepseek: function () {
         // DeepSeek-V3: 37B active, 14.8T tokens, 2,048 H800s; the report assumes $2/GPU-hour.
         return {
-          params: '37B', mode: 'tokens', total: '14.8T', precision: 'bf16',
+          params: '37B', precision: 'bf16',
           hw: makeHw('h800', 2048, 2),
-          stages: [makeStage('Pretraining', '14.8T', 100, 34.6)]
+          stages: [makeStage('Pretraining', '14.8T', 34.6)]
         };
       },
       llama: function () {
         // Llama 3.1 405B: 15.6T tokens on up to 16,384 H100s.
         return {
-          params: '405B', mode: 'tokens', total: '15.6T', precision: 'bf16',
+          params: '405B', precision: 'bf16',
           hw: makeHw('h100-sxm', 16384),
-          stages: [makeStage('Pretraining', '15.6T', 100, 34.5)]
+          stages: [makeStage('Pretraining', '15.6T', 34.5)]
         };
       }
     };
@@ -2195,18 +2302,18 @@
           custom: num(h.custom, 1000)
         };
       };
+      // Links made before stages became additive may carry shares of a total; convert them to tokens.
+      const legacyTotal = raw.mode === 'share' ? parseQty(raw.total) : NaN;
       return {
         params: str(raw.params, '8B'),
-        mode: raw.mode === 'share' ? 'share' : 'tokens',
-        total: str(raw.total, '1T'),
         precision: PREC_NAMES[raw.precision] ? raw.precision : 'bf16',
         hw: hw(raw.hw),
         stages: raw.stages.slice(0, MAX_STAGES).map(function (s, i) {
           s = s && typeof s === 'object' ? s : {};
+          const tokens = isPos(legacyTotal) && isPos(s.share) ? fmtQty(legacyTotal * s.share / 100) : str(s.tokens, '100B');
           return {
             name: str(s.name, 'Stage ' + (i + 1), 40),
-            tokens: str(s.tokens, '100B'),
-            share: num(s.share, 0),
+            tokens: tokens,
             eff: s.eff === 'obs' ? 'obs' : 'mfu',
             mfu: num(s.mfu, DEFAULT_MFU),
             obs: s.obs === null ? null : num(s.obs, null),
@@ -2262,17 +2369,12 @@
       return { tflops: g.bf16, prec: 'bf16', fellBack: want !== 'bf16' };
     }
 
-    function stageTokens(st) {
-      if (state.mode === 'tokens') return parseQty(st.tokens);
-      return (st.share / 100) * parseQty(state.total);
-    }
-
     function compute() {
       const N = parseQty(state.params);
       const rows = state.stages.map(function (st, i) {
         const hw = st.own && st.hw ? st.hw : state.hw;
         const peak = peakFor(hw);
-        const D = stageTokens(st);
+        const D = parseQty(st.tokens);
         const achieved = st.eff === 'mfu' ? peak.tflops * st.mfu / 100 : st.obs;
         const C = 6 * N * D;
         const ok = isPos(N) && isPos(D) && isPos(achieved) && isPos(hw.count);
@@ -2329,15 +2431,12 @@
 
     function renderGlobalInputs() {
       $('params').value = state.params;
-      $('totalTokens').value = state.total;
       $('gpuSelect').innerHTML = gpuOptionsHTML(state.hw.gpu);
       $('customPeakField').hidden = state.hw.gpu !== CUSTOM;
       $('customPeak').value = state.hw.custom;
       $('gpuCount').value = state.hw.count;
       $('price').value = priceVal(state.hw.price);
       setPressed($('precisionSeg'), state.precision);
-      setPressed($('modeSeg'), state.mode);
-      $('totalField').hidden = state.mode !== 'share';
       renderPrecisionSupport();
     }
 
@@ -2371,11 +2470,6 @@
       const p = 'st' + i + '-';
       const color = COLORS[i % COLORS.length];
       const canRemove = state.stages.length > 1;
-      const amount = state.mode === 'tokens'
-        ? '<label for="' + p + 'amt">Tokens</label>' +
-          '<div class="input-wrap"><input id="' + p + 'amt" type="text" autocomplete="off" spellcheck="false" data-f="tokens" value="' + esc(st.tokens) + '" placeholder="e.g. 500B"><span class="affix">tokens</span></div>'
-        : '<label for="' + p + 'amt">Share of total tokens</label>' +
-          '<div class="input-wrap"><input id="' + p + 'amt" type="number" min="0" max="100" step="any" inputmode="decimal" data-f="share" value="' + esc(st.share) + '"><span class="affix">%</span></div>';
       const effIsMfu = st.eff === 'mfu';
       return '' +
         '<div class="stage" data-i="' + i + '" style="--stage-color:' + color + '">' +
@@ -2387,8 +2481,8 @@
             '</button>' +
           '</div>' +
           '<div class="fields">' +
-            '<div class="field"><div class="field-label-row">' + amount.split('</label>')[0] + '</label></div>' +
-              amount.split('</label>')[1] +
+            '<div class="field"><div class="field-label-row"><label for="' + p + 'amt">Tokens</label></div>' +
+              '<div class="input-wrap"><input id="' + p + 'amt" type="text" autocomplete="off" spellcheck="false" data-f="tokens" value="' + esc(st.tokens) + '" placeholder="e.g. 500B"><span class="affix">tokens</span></div>' +
               '<p class="hint" data-hint="amt"></p></div>' +
             '<div class="field">' +
               '<div class="field-label-row">' +
@@ -2423,6 +2517,43 @@
     // ---------- Rendering: outputs ----------
     const WARN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
 
+    // 26,952 -> "27k", 2,666,025 -> "2.67M"
+    function fmtCompact(n) {
+      if (!isFinite(n)) return '—';
+      if (n >= 1e6) return trimNum(n / 1e6, 3) + 'M';
+      if (n >= 1e3) return trimNum(n / 1e3, 3) + 'k';
+      return fmtHours(n);
+    }
+
+    function fmtDays(d) {
+      if (!isFinite(d)) return '—';
+      if (d < 10) return d.toFixed(2);
+      if (d < 100) return d.toFixed(1);
+      return fmtInt(d);
+    }
+
+    // One proportional bar: a column per stage with its number above the coloured segment.
+    function barHTML(rows, key, total, numFmt, tipFmt) {
+      return rows.map(function (row) {
+        const v = row[key];
+        const share = v / total;
+        const tip = '<strong>' + esc(row.st.name) + '</strong><br>' + tipFmt(v) + ' · ' + fmtPct(share);
+        return '<div class="share-col" tabindex="0" style="flex-grow:' + v + ';--seg:' + row.color + '" data-tip="' + esc(tip) + '"' +
+          ' aria-label="' + esc(row.st.name + ': ' + tipFmt(v) + ', ' + fmtPct(share)) + '">' +
+          '<span class="share-num" aria-hidden="true">' + numFmt(v) + '</span>' +
+          '<div class="share-seg"></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    // Hide a number when its segment is too narrow to hold it; the tooltip and table still show it.
+    function fitBarLabels() {
+      document.querySelectorAll('.share-num').forEach(function (n) {
+        n.classList.remove('tight');
+        if (n.offsetWidth > n.parentElement.clientWidth + 2) n.classList.add('tight');
+      });
+    }
+
     function peakText(hw, peak) {
       const g = GPU_BY_ID[hw.gpu];
       let t = 'Peak dense ' + PREC_NAMES[peak.prec] + ': <strong>' + fmtTflops(peak.tflops) + ' TFLOP/s</strong> per GPU';
@@ -2450,12 +2581,14 @@
         ? '= ' + esc(fmtQtyWords(N)) + ' parameters · 6N = ' + fmtSci(6 * N) + ' FLOPs per token'
         : '<span class="warn">Enter a number such as 8B, 70e9 or 405,000,000,000.</span>';
 
-      // Total tokens hint (share mode)
-      const T = parseQty(state.total);
-      $('totalWrap').classList.toggle('invalid', state.mode === 'share' && !isPos(T));
-      $('totalHint').innerHTML = isPos(T)
-        ? '= ' + esc(fmtQtyWords(T)) + ' tokens' + (isPos(N) ? ' · ' + fmtInt(T / N) + ' tokens per parameter' : '')
-        : '<span class="warn">Enter a number such as 1T, 500B or 2.5e12.</span>';
+      // Running token total: the stages add up
+      $('stageSumExpr').innerHTML = r.rows.map(function (row, i) {
+        return '<span class="term" style="--seg:' + row.color + '">' + (i > 0 ? '+ ' : '') + '<span class="swatch"></span>' +
+          esc(row.st.name) + ' ' + (isPos(row.D) ? fmtQty(row.D) : '—') + '</span>';
+      }).join(' ');
+      $('stageSumValue').innerHTML = r.D > 0
+        ? fmtQty(r.D) + (isPos(N) ? '<small>' + fmtInt(r.D / N) + ' tokens per parameter</small>' : '')
+        : '—';
 
       // Global hardware hints
       const gPeak = peakFor(state.hw);
@@ -2469,13 +2602,10 @@
         if (!el) return;
         const st = row.st;
         const amtHint = el.querySelector('[data-hint="amt"]');
-        if (state.mode === 'tokens') {
-          amtHint.innerHTML = isPos(row.D)
-            ? '= ' + esc(fmtQtyWords(row.D)) + (r.D > 0 && r.rows.length > 1 ? ' · ' + fmtPct(row.D / r.D) + ' of all tokens' : '')
-            : '<span class="warn">Enter a number such as 500B or 1.5T.</span>';
-        } else {
-          amtHint.innerHTML = isPos(row.D) ? '= ' + esc(fmtQty(row.D)) + ' tokens' : (st.share > 0 ? '' : '<span class="warn">Enter a share above 0%.</span>');
-        }
+        el.querySelector('[data-f="tokens"]').parentElement.classList.toggle('invalid', !isPos(row.D));
+        amtHint.innerHTML = isPos(row.D)
+          ? '= ' + esc(fmtQtyWords(row.D)) + (r.D > 0 && r.rows.length > 1 ? ' · ' + fmtPct(row.D / r.D) + ' of all tokens' : '')
+          : '<span class="warn">Enter a number such as 500B or 1.5T.</span>';
         const effHint = el.querySelector('[data-hint="eff"]');
         if (st.eff === 'mfu') {
           effHint.innerHTML = isPos(row.achieved)
@@ -2532,32 +2662,25 @@
       $('resFlops').innerHTML = has ? fmtSci(r.C) : '—';
       $('resTpp').textContent = isPos(N) && r.D > 0 ? fmtInt(r.D / N) : '—';
 
-      // Share bar + legend
-      const bar = $('shareBar');
+      // Stage bars: GPU-hours and wall-clock days, each with its number above the segment
       const legend = $('shareLegend');
-      if (has && r.gpuHours > 0) {
-        bar.innerHTML = r.valid.map(function (row) {
-          const share = row.gpuHours / r.gpuHours;
-          return '<div class="share-seg" tabindex="0" style="flex-grow:' + row.gpuHours + ';--seg:' + row.color + '" data-tip="' +
-            esc('<strong>' + esc(row.st.name) + '</strong><br>' + fmtHours(row.gpuHours) + ' GPU-hours · ' + fmtPct(share)) +
-            '" aria-label="' + esc(row.st.name + ': ' + fmtHours(row.gpuHours) + ' GPU-hours, ' + fmtPct(share)) + '"></div>';
-        }).join('');
+      if (has && r.gpuHours > 0 && r.wall > 0) {
+        $('shareBar').innerHTML = barHTML(r.valid, 'gpuHours', r.gpuHours, fmtCompact, function (v) { return fmtHours(v) + ' GPU-hours'; });
+        $('wallBar').innerHTML = barHTML(r.valid, 'wall', r.wall, function (h) { return fmtDays(h / 24); }, function (h) { return fmtDays(h / 24) + ' days (' + fmtDuration(h).main + ')'; });
         legend.innerHTML = r.valid.map(function (row) {
-          return '<li style="--seg:' + row.color + '"><span class="swatch"></span>' + esc(row.st.name) + ' <span class="pct">' + fmtPct(row.gpuHours / r.gpuHours) + '</span></li>';
+          return '<li style="--seg:' + row.color + '"><span class="swatch"></span>' + esc(row.st.name) + '</li>';
         }).join('');
         $('shareBlock').hidden = false;
+        fitBarLabels();
       } else {
-        bar.innerHTML = '';
+        $('shareBar').innerHTML = '';
+        $('wallBar').innerHTML = '';
         legend.innerHTML = '';
         $('shareBlock').hidden = true;
       }
 
       // Warnings
       const warns = [];
-      if (state.mode === 'share') {
-        const s = state.stages.reduce(function (a, st) { return a + (isFinite(st.share) ? st.share : 0); }, 0);
-        if (Math.abs(s - 100) > 0.01) warns.push('Stage shares add up to ' + trimNum(s, 4) + '%, not 100%. Each stage still trains on its share of the total.');
-      }
       r.rows.forEach(function (row) {
         const name = esc(row.st.name);
         if (isFinite(row.mfu) && row.mfu > 1) warns.push(name + ': efficiency is above 100% of peak, which is impossible. Check the inputs.');
@@ -2641,7 +2764,6 @@
     }
 
     $('params').addEventListener('input', function (e) { state.params = e.target.value; update(); });
-    $('totalTokens').addEventListener('input', function (e) { state.total = e.target.value; update(); });
 
     $('gpuSelect').addEventListener('change', function (e) {
       state.hw.gpu = e.target.value;
@@ -2664,28 +2786,10 @@
       update();
     });
 
-    $('modeSeg').addEventListener('click', function (e) {
-      const b = e.target.closest('button');
-      if (!b || b.dataset.v === state.mode) return;
-      if (b.dataset.v === 'share') {
-        const toks = state.stages.map(function (st) { return parseQty(st.tokens); });
-        const total = toks.reduce(function (a, t) { return a + (isPos(t) ? t : 0); }, 0);
-        if (total > 0) {
-          state.total = fmtQty(total);
-          state.stages.forEach(function (st, i) { st.share = isPos(toks[i]) ? parseFloat((toks[i] / total * 100).toFixed(2)) : 0; });
-        }
-      } else {
-        const T = parseQty(state.total);
-        state.stages.forEach(function (st) { if (isPos(T) && isPos(st.share)) st.tokens = fmtQty(T * st.share / 100); });
-      }
-      state.mode = b.dataset.v;
-      renderAll();
-    });
-
     $('addStage').addEventListener('click', function () {
       if (state.stages.length >= MAX_STAGES) return;
       const n = state.stages.length + 1;
-      state.stages.push(makeStage('Stage ' + n, '100B', 10, DEFAULT_MFU));
+      state.stages.push(makeStage('Stage ' + n, '100B', DEFAULT_MFU));
       renderStages();
       update();
       const last = document.querySelector('.stage[data-i="' + (n - 1) + '"] .stage-name');
@@ -2746,7 +2850,6 @@
       switch (t.dataset.f) {
         case 'name': st.name = t.value; break;
         case 'tokens': st.tokens = t.value; break;
-        case 'share': st.share = numOrNull(t.value); break;
         case 'mfu': st.mfu = numOrNull(t.value); break;
         case 'obs': st.obs = numOrNull(t.value); break;
         case 'hw-custom': st.hw.custom = numOrNull(t.value); break;
@@ -2803,7 +2906,7 @@
       }
     });
 
-    // Tooltip for the share bar
+    // Tooltips for the stage bars
     (function () {
       const tip = $('tooltip');
       function show(seg, x, y) {
@@ -2816,20 +2919,21 @@
         tip.style.top = (y - r.height - 12) + 'px';
       }
       function hide() { tip.classList.remove('show'); }
-      const bar = $('shareBar');
-      bar.addEventListener('mousemove', function (e) {
-        const seg = e.target.closest('.share-seg');
+      const block = $('shareBlock');
+      block.addEventListener('mousemove', function (e) {
+        const seg = e.target.closest('.share-col');
         if (seg) show(seg, e.clientX, e.clientY); else hide();
       });
-      bar.addEventListener('mouseleave', hide);
-      bar.addEventListener('focusin', function (e) {
-        const seg = e.target.closest('.share-seg');
+      block.addEventListener('mouseleave', hide);
+      block.addEventListener('focusin', function (e) {
+        const seg = e.target.closest('.share-col');
         if (!seg) return;
         const r = seg.getBoundingClientRect();
         show(seg, r.left + r.width / 2, r.top);
       });
-      bar.addEventListener('focusout', hide);
+      block.addEventListener('focusout', hide);
       window.addEventListener('scroll', hide, { passive: true });
+      window.addEventListener('resize', fitBarLabels);
     })();
 
     // Mobile summary bar: visible while editing inputs, hidden once results are on screen
