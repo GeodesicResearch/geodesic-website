@@ -1,0 +1,2889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLM Training Cost Calculator | Geodesic Research</title>
+  <meta name="description" content="Estimate the GPU-hours, wall-clock time and cost of an LLM training run from C ≈ 6·N·D. Chain pretraining, midtraining and SFT stages, pick Ampere, Hopper, Blackwell or Rubin GPUs, and set MFU or your own observed throughput.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://geodesicresearch.ai/training_cost_calculator/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Geodesic Research">
+  <meta property="og:title" content="LLM Training Cost Calculator | Geodesic Research">
+  <meta property="og:description" content="Estimate GPU-hours, wall-clock time and cost for multi-stage LLM training runs from C ≈ 6·N·D.">
+  <meta property="og:image" content="https://geodesicresearch.ai/images/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://geodesicresearch.ai/training_cost_calculator/">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LLM Training Cost Calculator | Geodesic Research">
+  <meta name="twitter:description" content="Estimate GPU-hours, wall-clock time and cost for multi-stage LLM training runs from C ≈ 6·N·D.">
+  <meta name="twitter:image" content="https://geodesicresearch.ai/images/preview.jpg">
+
+  <link rel="icon" type="image/png" href="/images/logo.png">
+  <link rel="apple-touch-icon" href="/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Karla:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #FAFAFA;
+      --bg-warm: #EBE3D9;
+      --line: #dcd2c6;
+      --text: #1A1A1A;
+      --text-muted: #6E4C4B;
+      --accent: #154d39;
+      --warn: #8a5a12;
+      --font-display: 'Cormorant', Georgia, serif;
+      --font-body: 'Karla', -apple-system, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-weight: 500;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    ::selection {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      transition: color 0.25s ease;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    sup.cite {
+      font-size: 0.68em;
+      line-height: 0;
+      font-weight: 600;
+      margin-left: 0.1em;
+    }
+
+    sup.cite a {
+      color: var(--accent);
+    }
+
+    /* ========== NAVIGATION (matches the homepage) ========== */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1.25rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.4s ease, box-shadow 0.4s ease, padding 0.4s ease;
+    }
+
+    nav.scrolled {
+      background: rgba(250, 250, 250, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.06);
+      padding: 0.8rem 3rem;
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-logo:hover {
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .nav-logo img {
+      height: 28px;
+      width: auto;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.25s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-mobile-toggle {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0.5rem;
+    }
+
+    .nav-mobile-toggle span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--text);
+      margin: 5px 0;
+    }
+
+    /* ========== PAGE HEAD ========== */
+    .page-head {
+      padding: 9rem 3rem 2.5rem;
+    }
+
+    .page-head-inner,
+    .section-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 6vw, 4.6rem);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeUp 0.9s ease 0.15s forwards;
+    }
+
+    .page-title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+    }
+
+    .page-lede {
+      max-width: 700px;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      line-height: 1.75;
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeUp 0.8s ease 0.35s forwards;
+    }
+
+    .page-lede .formula-inline {
+      font-family: var(--font-display);
+      font-size: 1.2em;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ========== SECTIONS ========== */
+    .section {
+      padding: 3rem 3rem;
+    }
+
+    .section-heading {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+      font-weight: 400;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .section-intro {
+      max-width: 720px;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    /* ========== CALCULATOR LAYOUT ========== */
+    .calc {
+      padding-top: 0.5rem;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid var(--bg-warm);
+      border-radius: 2px;
+    }
+
+    .panel + .panel {
+      margin-top: 1.25rem;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 1.4rem 1.5rem 0;
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .panel-title small {
+      font-family: var(--font-body);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .panel-body {
+      padding: 1.1rem 1.5rem 1.5rem;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem 1rem;
+    }
+
+    .fields--single {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+
+    .field--wide {
+      grid-column: 1 / -1;
+    }
+
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 1.9rem;
+    }
+
+    .stage .field-label-row {
+      min-height: 1.85rem;
+    }
+
+    .field label,
+    .field .label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text);
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(21, 77, 57, 0.12);
+    }
+
+    .input-wrap.invalid {
+      border-color: #b4532a;
+    }
+
+    .input-wrap input,
+    .input-wrap select {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text);
+      padding: 0.62rem 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .input-wrap select {
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      padding-right: 2.2rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236E4C4B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.7rem center;
+      background-size: 16px;
+    }
+
+    .input-wrap input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .input-wrap input[type="number"]::-webkit-outer-spin-button,
+    .input-wrap input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .affix {
+      padding: 0 0.75rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .affix--pre {
+      padding-right: 0;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      min-height: 1.15em;
+    }
+
+    .hint strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .hint .warn,
+    .warn-text {
+      color: var(--warn);
+    }
+
+    .link-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    /* Segmented control */
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      padding: 2px;
+      gap: 2px;
+      background: #fff;
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0.42rem 0.75rem;
+      border-radius: 1px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .seg button:hover {
+      color: var(--text);
+    }
+
+    .seg button[aria-pressed="true"] {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .seg button.unsupported:not([aria-pressed="true"]) {
+      opacity: 0.45;
+    }
+
+    .seg--sm button {
+      font-size: 0.66rem;
+      padding: 0.3rem 0.55rem;
+    }
+
+    /* Stages */
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .stage-toolbar .label {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .total-field {
+      margin-bottom: 1rem;
+    }
+
+    .stage {
+      --stage-color: var(--accent);
+      border: 1px solid var(--bg-warm);
+      border-left: 3px solid var(--stage-color);
+      border-radius: 2px;
+      padding: 0.9rem 1.1rem 1rem;
+      background: #fff;
+    }
+
+    .stage + .stage {
+      margin-top: 0.75rem;
+    }
+
+    .stage-head {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .stage-num {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--stage-color);
+      min-width: 1.4rem;
+    }
+
+    .stage-name {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      border-bottom: 1px dashed transparent;
+      padding: 0.1rem 0;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .stage-name:hover {
+      border-bottom-color: var(--line);
+    }
+
+    .stage-name:focus {
+      border-bottom-color: var(--accent);
+    }
+
+    .icon-btn {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      background: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      border-color: var(--line);
+      color: var(--text);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .stage-own {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.8rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .stage-own input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+    }
+
+    .stage-hw {
+      margin-top: 0.7rem;
+      padding: 0.9rem;
+      background: rgba(235, 227, 217, 0.3);
+      border-radius: 2px;
+    }
+
+    .stage-result {
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--bg-warm);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.2rem 1.25rem;
+    }
+
+    .stage-result strong {
+      color: var(--text);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-line {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-family: var(--font-body);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 0.62rem 1rem;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-line:hover:not(:disabled) {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-line:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-line svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .btn-add {
+      width: 100%;
+      margin-top: 0.75rem;
+      border-style: dashed;
+      padding: 0.8rem 1rem;
+    }
+
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1.1rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .chip {
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1;
+      padding: 0.42rem 0.75rem;
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      border-radius: 999px;
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 6%, transparent);
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .chip:hover {
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .input-wrap input:focus-visible,
+    .input-wrap select:focus-visible,
+    .stage-name:focus-visible {
+      outline: none;
+    }
+
+    /* ========== RESULTS ========== */
+    .results {
+      position: sticky;
+      top: 5.25rem;
+    }
+
+    .result-hero {
+      padding: 1.5rem 1.5rem 1.25rem;
+    }
+
+    .result-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .result-big {
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 5vw, 3.6rem);
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      font-variant-numeric: lining-nums tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .result-big .unit {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0;
+      margin-left: 0.35rem;
+    }
+
+    .result-sub {
+      margin-top: 0.55rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--bg-warm);
+    }
+
+    .stat {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--bg-warm);
+      min-width: 0;
+    }
+
+    .stat:nth-child(odd) {
+      border-right: 1px solid var(--bg-warm);
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 600;
+      line-height: 1.25;
+      margin-top: 0.2rem;
+      font-variant-numeric: lining-nums tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .share {
+      padding: 1.1rem 1.5rem 1.25rem;
+    }
+
+    .share-title {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .share-bar {
+      position: relative;
+      display: flex;
+      gap: 2px;
+      height: 14px;
+    }
+
+    .share-seg {
+      flex-basis: 0;
+      min-width: 3px;
+      height: 100%;
+      background: var(--seg);
+      cursor: default;
+      outline-offset: 2px;
+    }
+
+    .share-seg:first-child {
+      border-top-left-radius: 4px;
+      border-bottom-left-radius: 4px;
+    }
+
+    .share-seg:last-child {
+      border-top-right-radius: 4px;
+      border-bottom-right-radius: 4px;
+    }
+
+    .share-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1rem;
+      margin-top: 0.7rem;
+      list-style: none;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .share-legend li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .share-legend .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--seg);
+      flex: none;
+    }
+
+    .share-legend .pct {
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tooltip {
+      position: fixed;
+      z-index: 200;
+      pointer-events: none;
+      background: var(--text);
+      color: #fff;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      padding: 0.45rem 0.65rem;
+      border-radius: 2px;
+      max-width: 260px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+
+    .tooltip.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tooltip strong {
+      font-weight: 700;
+    }
+
+    .warnings {
+      list-style: none;
+      padding: 0 1.5rem;
+    }
+
+    .warnings:not(:empty) {
+      padding: 0.9rem 1.5rem;
+      border-top: 1px solid var(--bg-warm);
+    }
+
+    .warnings li {
+      display: flex;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--warn);
+    }
+
+    .warnings li + li {
+      margin-top: 0.4rem;
+    }
+
+    .warnings svg {
+      flex: none;
+      width: 15px;
+      height: 15px;
+      margin-top: 0.15rem;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 0.6rem;
+      padding: 1rem 1.5rem 1.25rem;
+      border-top: 1px solid var(--bg-warm);
+    }
+
+    .result-actions .btn-line {
+      flex: 1;
+    }
+
+    .assumption {
+      margin-top: 0.9rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ========== BREAKDOWN TABLE ========== */
+    .breakdown {
+      margin-top: 2rem;
+    }
+
+    .breakdown-title {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 500;
+      margin-bottom: 0.75rem;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.data th {
+      text-align: left;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    table.data td {
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--bg-warm);
+      vertical-align: top;
+    }
+
+    table.data .num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    table.data tfoot td {
+      font-weight: 700;
+      border-bottom: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    table.data .muted {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .stage-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+
+    .stage-cell .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--seg);
+      flex: none;
+    }
+
+    /* ========== CONCEPTS ========== */
+    .concepts {
+      border-top: 1px solid var(--bg-warm);
+      margin-top: 2rem;
+    }
+
+    .concept {
+      display: grid;
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      gap: 1.5rem;
+      padding: 2rem 0;
+      border-top: 1px solid var(--bg-warm);
+    }
+
+    .concept:first-of-type {
+      border-top: 0;
+    }
+
+    .concept-num {
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      font-weight: 300;
+      line-height: 1;
+      color: rgba(21, 77, 57, 0.35);
+    }
+
+    .concept h3 {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 500;
+      line-height: 1.25;
+      margin-bottom: 0.75rem;
+    }
+
+    .concept p,
+    .concept li {
+      color: var(--text-muted);
+      max-width: 760px;
+      font-size: 0.97rem;
+      line-height: 1.8;
+    }
+
+    .concept p + p,
+    .concept p + ul,
+    .concept ul + p {
+      margin-top: 0.9rem;
+    }
+
+    .concept ul {
+      padding-left: 1.2rem;
+    }
+
+    .concept li + li {
+      margin-top: 0.35rem;
+    }
+
+    .concept strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .formula {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 500;
+      color: var(--text);
+      background: rgba(235, 227, 217, 0.4);
+      border-left: 2px solid var(--accent);
+      padding: 0.8rem 1.25rem;
+      margin: 1rem 0;
+      max-width: 760px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .formula var {
+      font-style: italic;
+    }
+
+    .formula .note {
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 0.75rem;
+      white-space: normal;
+    }
+
+    /* ========== HARDWARE TABLE ========== */
+    .hardware table.data td.gpu-name {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .hardware tr.group td {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--accent);
+      padding-top: 1.25rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hardware .note-cell {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      min-width: 14rem;
+    }
+
+    .table-note {
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      max-width: 820px;
+      line-height: 1.7;
+    }
+
+    /* ========== SOURCES ========== */
+    .sources ol {
+      padding-left: 1.6rem;
+      max-width: 900px;
+    }
+
+    .sources li {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+      padding-left: 0.3rem;
+      scroll-margin-top: 6rem;
+    }
+
+    .sources li + li {
+      margin-top: 0.45rem;
+    }
+
+    .sources li:target {
+      background: rgba(235, 227, 217, 0.6);
+    }
+
+    .sources li a {
+      overflow-wrap: anywhere;
+    }
+
+    /* ========== MOBILE SUMMARY BAR ========== */
+    .mobile-summary {
+      display: none;
+    }
+
+    /* ========== FOOTER (matches the homepage) ========== */
+    footer {
+      background: var(--bg);
+      padding: 4rem 3rem 3rem;
+      border-top: 1px solid var(--bg-warm);
+      margin-top: 2rem;
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      padding-bottom: 3rem;
+      border-bottom: 1px solid var(--bg-warm);
+    }
+
+    .footer-brand {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+
+    .footer-address {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .footer-address a {
+      color: var(--text-muted);
+    }
+
+    .footer-socials {
+      display: flex;
+      gap: 1.25rem;
+    }
+
+    .footer-social-link {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--bg-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: all 0.25s ease;
+    }
+
+    .footer-social-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .footer-social-link svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding-top: 2rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .footer-bottom a {
+      color: var(--text-muted);
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 960px) {
+      .calc-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .results {
+        position: static;
+      }
+
+      .mobile-summary {
+        display: flex;
+        position: fixed;
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: calc(0.75rem + env(safe-area-inset-bottom));
+        z-index: 90;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        background: var(--accent);
+        color: #fff;
+        border-radius: 2px;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+        font-size: 0.85rem;
+        line-height: 1.35;
+        transform: translateY(150%);
+        transition: transform 0.3s ease;
+      }
+
+      .mobile-summary.show {
+        transform: translateY(0);
+      }
+
+      .mobile-summary strong {
+        font-family: var(--font-display);
+        font-size: 1.3rem;
+        font-weight: 600;
+        font-variant-numeric: lining-nums tabular-nums;
+      }
+
+      .mobile-summary a {
+        color: #fff;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        padding: 0.45rem 0.7rem;
+        border-radius: 2px;
+      }
+
+      .mobile-summary a:hover {
+        text-decoration: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav {
+        padding: 1rem 1.5rem;
+      }
+
+      nav.scrolled {
+        padding: 0.7rem 1.5rem;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: rgba(250, 250, 250, 0.97);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        flex-direction: column;
+        padding: 1.5rem;
+        gap: 1rem;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-mobile-toggle {
+        display: block;
+      }
+
+      .page-head {
+        padding: 7rem 1.5rem 1.5rem;
+      }
+
+      .section {
+        padding: 2rem 1.5rem;
+      }
+
+      .panel-head {
+        padding: 1.2rem 1.1rem 0;
+      }
+
+      .panel-body {
+        padding: 1rem 1.1rem 1.25rem;
+      }
+
+      .result-hero,
+      .share,
+      .stat {
+        padding-left: 1.1rem;
+        padding-right: 1.1rem;
+      }
+
+      .warnings:not(:empty),
+      .result-actions {
+        padding-left: 1.1rem;
+        padding-right: 1.1rem;
+      }
+
+      .concept {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.5rem;
+        padding: 1.6rem 0;
+      }
+
+      .concept-num {
+        font-size: 1.8rem;
+      }
+
+      .formula {
+        font-size: 1.25rem;
+        padding: 0.7rem 1rem;
+      }
+
+      footer {
+        padding: 3rem 1.5rem 6rem;
+      }
+
+      .footer-top {
+        flex-direction: column;
+        gap: 2rem;
+      }
+
+      /* Breakdown table becomes stacked cards */
+      .breakdown table.data thead {
+        display: none;
+      }
+
+      .breakdown table.data,
+      .breakdown table.data tbody,
+      .breakdown table.data tfoot,
+      .breakdown table.data tr,
+      .breakdown table.data td {
+        display: block;
+        width: 100%;
+      }
+
+      .breakdown table.data tr {
+        border: 1px solid var(--bg-warm);
+        border-radius: 2px;
+        background: #fff;
+        padding: 0.5rem 0.9rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .breakdown table.data td {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.35rem 0;
+        border-bottom: 1px solid var(--bg-warm);
+        text-align: right;
+      }
+
+      .breakdown table.data td:last-child {
+        border-bottom: 0;
+      }
+
+      .breakdown table.data td::before {
+        content: attr(data-label);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        text-align: left;
+        white-space: nowrap;
+      }
+
+      .breakdown table.data td.stage-td::before {
+        content: none;
+      }
+
+      .breakdown table.data td.empty-cell {
+        display: none;
+      }
+
+      .breakdown table.data td.stage-td {
+        border-bottom: 1px solid var(--line);
+      }
+
+      .breakdown table.data tfoot td {
+        border-top: 0;
+      }
+
+      .breakdown table.data .num {
+        white-space: normal;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .fields {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .result-stats {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+
+      .stat-value {
+        font-size: 1.3rem;
+      }
+
+      .result-actions {
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .page-title,
+      .page-lede {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+
+      .mobile-summary,
+      .tooltip {
+        transition: none;
+      }
+    }
+
+    @media print {
+      nav,
+      .mobile-summary,
+      .result-actions,
+      .examples,
+      .btn-add {
+        display: none !important;
+      }
+
+      .results {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav id="nav">
+    <a href="/" class="nav-logo"><img src="/images/logo.png" alt="Geodesic logo">Geodesic</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#calculator">Calculator</a></li>
+      <li><a href="#concepts">Concepts</a></li>
+      <li><a href="#hardware">Hardware</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+    <button class="nav-mobile-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navLinks">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </nav>
+
+  <main>
+
+  <header class="page-head">
+    <div class="page-head-inner">
+      <p class="section-label">Tools &middot; Compute Estimation</p>
+      <h1 class="page-title">Training Cost <em>Calculator</em></h1>
+      <p class="page-lede">Estimate the GPU-hours, wall-clock time and cost of an LLM training run from the standard approximation <span class="formula-inline">C ≈ 6·N·D</span>. Chain together stages, such as pretraining, midtraining and SFT, each with its own token budget and efficiency.</p>
+    </div>
+  </header>
+
+  <!-- Calculator -->
+  <section class="section calc" id="calculator" aria-label="Calculator">
+    <div class="section-inner">
+      <div class="calc-grid">
+
+        <!-- Inputs -->
+        <div class="calc-inputs" id="calcInputs">
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title"><small>Step 1</small>Model</h2>
+            </div>
+            <div class="panel-body">
+              <div class="fields fields--single">
+                <div class="field">
+                  <label for="params">Parameters (active parameters for MoE)</label>
+                  <div class="input-wrap" id="paramsWrap">
+                    <input id="params" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 8B">
+                    <span class="affix">params</span>
+                  </div>
+                  <p class="hint" id="paramsHint"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title"><small>Step 2</small>Hardware</h2>
+            </div>
+            <div class="panel-body">
+              <div class="fields">
+                <div class="field field--wide">
+                  <label for="gpuSelect">GPU type</label>
+                  <div class="input-wrap">
+                    <select id="gpuSelect"></select>
+                  </div>
+                </div>
+                <div class="field field--wide" id="customPeakField" hidden>
+                  <label for="customPeak">Peak dense throughput per GPU</label>
+                  <div class="input-wrap">
+                    <input id="customPeak" type="number" min="0" step="any" inputmode="decimal">
+                    <span class="affix">TFLOP/s</span>
+                  </div>
+                  <p class="hint">The datasheet peak for the precision selected below, without sparsity. To skip peak and MFU entirely, switch a stage's efficiency to <strong>Observed</strong>.</p>
+                </div>
+                <div class="field field--wide">
+                  <div class="field-label-row">
+                    <span class="label" id="precisionLabel">Matmul precision</span>
+                    <div class="seg" role="group" aria-labelledby="precisionLabel" id="precisionSeg">
+                      <button type="button" data-v="bf16">BF16</button>
+                      <button type="button" data-v="fp8">FP8</button>
+                      <button type="button" data-v="fp4">FP4</button>
+                    </div>
+                  </div>
+                  <p class="hint" id="peakHint"></p>
+                </div>
+                <div class="field">
+                  <label for="gpuCount">Number of GPUs</label>
+                  <div class="input-wrap">
+                    <input id="gpuCount" type="number" min="1" step="1" inputmode="numeric">
+                    <span class="affix">GPUs</span>
+                  </div>
+                  <p class="hint" id="countHint"></p>
+                </div>
+                <div class="field">
+                  <label for="price">Cost per GPU-hour</label>
+                  <div class="input-wrap">
+                    <span class="affix affix--pre">$</span>
+                    <input id="price" type="number" min="0" step="any" inputmode="decimal" placeholder="optional">
+                    <span class="affix">/ GPU-hr</span>
+                  </div>
+                  <p class="hint" id="priceHint"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title"><small>Step 3</small>Training stages</h2>
+            </div>
+            <div class="panel-body">
+              <div class="stage-toolbar">
+                <span class="label" id="modeLabel">Size each stage by</span>
+                <div class="seg" role="group" aria-labelledby="modeLabel" id="modeSeg">
+                  <button type="button" data-v="tokens">Tokens</button>
+                  <button type="button" data-v="share">Share of total</button>
+                </div>
+              </div>
+              <div class="field total-field" id="totalField">
+                <label for="totalTokens">Total tokens across all stages</label>
+                <div class="input-wrap" id="totalWrap">
+                  <input id="totalTokens" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 1T">
+                  <span class="affix">tokens</span>
+                </div>
+                <p class="hint" id="totalHint"></p>
+              </div>
+              <div id="stages"></div>
+              <button type="button" class="btn-line btn-add" id="addStage">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Add stage
+              </button>
+              <div class="examples">
+                <span>Load an example:</span>
+                <button type="button" class="chip" data-example="staged">Pretrain → midtrain → SFT</button>
+                <button type="button" class="chip" data-example="deepseek">DeepSeek-V3</button>
+                <button type="button" class="chip" data-example="llama">Llama 3.1 405B</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Results -->
+        <aside class="results" id="results" aria-label="Results">
+          <div class="panel">
+            <div class="result-hero">
+              <p class="result-label">Total GPU-hours</p>
+              <p class="result-big" id="resGpuHours" aria-live="polite">—</p>
+              <p class="result-sub" id="resGpuHoursSub"></p>
+            </div>
+            <div class="result-stats">
+              <div class="stat">
+                <p class="stat-label">Wall-clock</p>
+                <p class="stat-value" id="resWall">—</p>
+                <p class="stat-sub" id="resWallSub"></p>
+              </div>
+              <div class="stat">
+                <p class="stat-label">Cost</p>
+                <p class="stat-value" id="resCost">—</p>
+                <p class="stat-sub" id="resCostSub"></p>
+              </div>
+              <div class="stat">
+                <p class="stat-label">Compute</p>
+                <p class="stat-value" id="resFlops">—</p>
+                <p class="stat-sub">FLOPs (6·N·D)</p>
+              </div>
+              <div class="stat">
+                <p class="stat-label">Tokens / parameter</p>
+                <p class="stat-value" id="resTpp">—</p>
+                <p class="stat-sub">Chinchilla-optimal ≈ 20<sup class="cite"><a href="#src-chinchilla">[4]</a></sup></p>
+              </div>
+            </div>
+            <div class="share" id="shareBlock">
+              <p class="share-title">GPU-hours by stage</p>
+              <div class="share-bar" id="shareBar" role="img" aria-label="GPU-hours by stage"></div>
+              <ul class="share-legend" id="shareLegend"></ul>
+            </div>
+            <ul class="warnings" id="warnings"></ul>
+            <div class="result-actions">
+              <button type="button" class="btn-line" id="copyLink">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <span>Copy link</span>
+              </button>
+              <button type="button" class="btn-line" id="resetBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+          <p class="assumption">Assumes the whole cluster trains in parallel at the stated efficiency and that stages run back to back. Excludes failures, restarts, evaluation and experiments. See <a href="#concepts">Concepts</a>.</p>
+        </aside>
+      </div>
+
+      <!-- Per-stage breakdown -->
+      <div class="breakdown">
+        <h2 class="breakdown-title">Breakdown by stage</h2>
+        <div class="table-scroll">
+          <table class="data" id="breakdownTable">
+            <thead>
+              <tr>
+                <th scope="col">Stage</th>
+                <th scope="col" class="num">Tokens</th>
+                <th scope="col" class="num">Compute</th>
+                <th scope="col">Hardware</th>
+                <th scope="col" class="num">MFU</th>
+                <th scope="col" class="num">TFLOP/s / GPU</th>
+                <th scope="col" class="num">Tokens/s / GPU</th>
+                <th scope="col" class="num">GPU-hours</th>
+                <th scope="col" class="num">Wall-clock</th>
+                <th scope="col" class="num">Cost</th>
+              </tr>
+            </thead>
+            <tbody id="breakdownBody"></tbody>
+            <tfoot id="breakdownFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Concepts -->
+  <section class="section concepts" id="concepts">
+    <div class="section-inner">
+      <p class="section-label">How it works</p>
+      <h2 class="section-heading">The concepts behind the estimate</h2>
+      <p class="section-intro">Everything above follows from one identity: the compute a run needs (C, in FLOPs) equals the throughput your cluster achieves (FLOP/s) multiplied by how long you train<sup class="cite"><a href="#src-eleuther">[2]</a></sup>. The sections below explain each input and what the estimate leaves out.</p>
+
+      <article class="concept" id="concept-compute">
+        <div class="concept-num">01</div>
+        <div>
+          <h3>Training compute: 6 FLOPs per parameter per token</h3>
+          <p>For each token, the forward pass does one multiply and one add per weight, about <strong>2N</strong> FLOPs. The backward pass computes gradients with respect to both the activations and the weights, about twice that, or <strong>4N</strong>. Training therefore costs roughly 6N FLOPs per token<sup class="cite"><a href="#src-kaplan">[1]</a></sup><sup class="cite"><a href="#src-eleuther">[2]</a></sup>:</p>
+          <div class="formula"><var>C</var> ≈ 6 · <var>N</var> · <var>D</var><span class="note">C = training FLOPs, N = parameters, D = tokens</span></div>
+          <p>This leaves out the attention operations whose cost grows with sequence length: about 6·<var>n</var><sub>layer</sub>·<var>n</var><sub>ctx</sub>·<var>d</var><sub>attn</sub> extra FLOPs per token<sup class="cite"><a href="#src-kaplan">[1]</a></sup>. That is a few percent of the total for large models at typical pretraining context lengths, but it can reach tens of percent for narrow models or long-context training. It also leaves out normalisation, softmax and the optimizer step, which are cheap in FLOPs but not in time; that inefficiency is what MFU accounts for. Treat the estimate as accurate to within roughly ±20%.</p>
+        </div>
+      </article>
+
+      <article class="concept" id="concept-params">
+        <div class="concept-num">02</div>
+        <div>
+          <h3>Parameters (N), and why MoE models use active parameters</h3>
+          <p>N is the number of parameters each token passes through. In a dense model that is every weight. The input embedding is a table lookup rather than a matrix multiply, so it is usually left out; it changes N by only a few percent for large models but can matter a lot for small ones<sup class="cite"><a href="#src-kaplan">[1]</a></sup>.</p>
+          <p>In a <strong>mixture-of-experts</strong> model, each token is routed to only a few experts, so compute scales with the <strong>active</strong> parameter count, not the total. DeepSeek-V3, for example, has 671B parameters but activates 37B per token<sup class="cite"><a href="#src-deepseek">[9]</a></sup>. Magic's pretraining comparisons count N the same way, as activated parameters excluding the embeddings<sup class="cite"><a href="#src-magic">[3]</a></sup>. Total parameters still decide memory, and the all-to-all communication of expert routing usually lowers MFU relative to a dense model with the same active size.</p>
+        </div>
+      </article>
+
+      <article class="concept" id="concept-tokens">
+        <div class="concept-num">03</div>
+        <div>
+          <h3>Tokens (D) and training stages</h3>
+          <p>D is every token the model trains on, counting repeated epochs. Modern runs happen in <strong>stages</strong>:</p>
+          <ul>
+            <li><strong>Pretraining</strong>: the long phase on broad, web-scale data, usually most of the tokens and compute.</li>
+            <li><strong>Midtraining</strong> (sometimes called annealing): a shorter phase on higher-quality, domain-specific or long-context data.</li>
+            <li><strong>Supervised fine-tuning (SFT)</strong>: training on instruction and chat data. Count every token in the packed sequences, including prompt tokens masked out of the loss, because they still go through the forward and backward passes.</li>
+          </ul>
+          <p>Stages often run at different efficiencies. Steady-state pretraining is the easiest to optimise. Long-context midtraining and short, variable-length SFT examples usually achieve lower MFU. The calculator estimates each stage separately, then sums GPU-hours, wall-clock time and cost. You can size stages in absolute tokens or as shares of a total, and give a stage its own GPU type and count.</p>
+          <p>For scale, Chinchilla's compute-optimal ratio is about 20 tokens per parameter<sup class="cite"><a href="#src-chinchilla">[4]</a></sup>. Modern models are trained far past that, because a smaller model trained for longer is cheaper to serve. Llama 3 8B saw about 15T tokens, roughly 1,900 per parameter<sup class="cite"><a href="#src-llama3">[6]</a></sup>.</p>
+          <p><strong>Reinforcement learning</strong> stages don't fit 6·N·D well. Most of their compute goes to generating rollouts, which is inference: about 2N FLOPs per generated token, usually at much lower utilisation than training. Estimate those separately.</p>
+        </div>
+      </article>
+
+      <article class="concept" id="concept-peak">
+        <div class="concept-num">04</div>
+        <div>
+          <h3>Peak FLOP/s and precision</h3>
+          <p>Each GPU preset carries its datasheet peak tensor-core throughput. The calculator always uses <strong>dense</strong> figures. NVIDIA often headlines numbers "with sparsity", which assume 2:4 structured sparsity that training doesn't use and are exactly twice the dense value. Where a source gives only sparse or rack-level figures, we halve them or divide by the number of GPUs, as noted in the <a href="#hardware">hardware table</a>.</p>
+          <p>Peak throughput roughly doubles each time precision halves. An H100 SXM peaks at about 989 dense TFLOP/s in BF16 and 1,979 in FP8. On Rubin, low-precision throughput grew much faster than BF16: 17,500 TFLOP/s in FP8 against 4,000 in BF16<sup class="cite" data-src="src-nv-vr"></sup>. Choose the precision your large matrix multiplies actually run in. Many reports quote MFU against the <em>BF16</em> peak even for FP8 training, so be consistent: an FP8 run at 20% of FP8 peak does the same work per second as one at 40% of BF16 peak.</p>
+        </div>
+      </article>
+
+      <article class="concept" id="concept-mfu">
+        <div class="concept-num">05</div>
+        <div>
+          <h3>Model FLOPs utilisation (MFU)</h3>
+          <p>MFU is the fraction of the hardware's peak that goes into the model's own FLOPs. It was introduced with PaLM<sup class="cite"><a href="#src-palm">[5]</a></sup>:</p>
+          <div class="formula">MFU = (6 · <var>N</var> · tokens per second) ÷ (GPUs × peak FLOP/s per GPU)</div>
+          <p>It absorbs everything that makes real training slower than the datasheet: memory-bound operations, communication that isn't overlapped with compute, pipeline bubbles, data loading and imperfect kernels. <strong>Hardware FLOPs utilisation (HFU)</strong> also counts FLOPs spent recomputing activations, so HFU ≥ MFU. Use MFU here, because recomputation doesn't advance training.</p>
+          <p>Reported values for large, well-tuned runs include 46.2% for PaLM 540B on TPU v4<sup class="cite"><a href="#src-palm">[5]</a></sup>, 38–43% for Llama 3 405B in BF16 on 8,192–16,384 H100s<sup class="cite"><a href="#src-llama3">[6]</a></sup>, and 55.2% for a 175B model on 12,288 GPUs in MegaScale<sup class="cite"><a href="#src-megascale">[8]</a></sup>. The calculator defaults to <strong>30%</strong>. 30–40% is a reasonable expectation for a mature dense setup. Small models, MoEs, long context, SFT and less-tuned codebases often land at 20% or below.</p>
+        </div>
+      </article>
+
+      <article class="concept" id="concept-observed">
+        <div class="concept-num">06</div>
+        <div>
+          <h3>Observed throughput instead of MFU</h3>
+          <p>If you have already benchmarked your setup, switch a stage's efficiency to <strong>Observed</strong> and enter the achieved TFLOP/s per GPU from your training logs. You can also compute it from measured token throughput: 6·N × tokens per second per GPU. The calculator then reports the implied MFU against the selected GPU's peak. For unlisted hardware, choose <strong>Custom</strong> as the GPU type and enter its peak.</p>
+          <p>As a reference point, EleutherAI suggests a well-configured A100 run should reach about 120 TFLOP/s per GPU, roughly 38% of the BF16 peak, and that much below 115 points to a configuration problem<sup class="cite"><a href="#src-eleuther">[2]</a></sup>.</p>
+        </div>
+      </article>
+
+      <article class="concept" id="concept-time">
+        <div class="concept-num">07</div>
+        <div>
+          <h3>From FLOPs to GPU-hours and wall-clock time</h3>
+          <div class="formula">GPU-hours = <var>C</var> ÷ (peak FLOP/s × MFU × 3,600)</div>
+          <div class="formula">wall-clock hours = GPU-hours ÷ number of GPUs</div>
+          <p>GPU-hours measure the total amount of work, independent of cluster size. Adding GPUs shortens wall-clock time but leaves GPU-hours unchanged, unless the larger cluster changes MFU, which it often does. Communication overhead usually grows with scale. Sometimes more GPUs improve MFU instead, for example by removing gradient accumulation or allowing less aggressive model parallelism. Choose an MFU that fits the scale you will actually run at.</p>
+        </div>
+      </article>
+
+      <article class="concept" id="concept-cost">
+        <div class="concept-num">08</div>
+        <div>
+          <h3>Cost per GPU-hour</h3>
+          <div class="formula">cost = GPU-hours × price per GPU-hour</div>
+          <p>Each GPU preset fills in a typical market rental rate as of 9 December 2026, listed in the <a href="#hardware">hardware table</a>. Where indices exist, we average two daily GPU rental indices built from specialist-cloud ("neocloud") rentals, from Ornn<sup class="cite" data-src="src-ornn"></sup> and Silicon Data<sup class="cite" data-src="src-silicondata"></sup>. That gives about $3.10 per GPU-hour for an H100 and $8.20 for a B200.</p>
+          <p>Prices vary widely by provider and contract. Hyperscaler on-demand rates are two to four times higher: an H100 costs $6.88 per GPU-hour on AWS<sup class="cite" data-src="src-aws-od"></sup> and $12.29 on Azure<sup class="cite" data-src="src-azure"></sup>. Reserved contracts lasting months or years are cheaper. Prices also move quickly; H100 rental rates rose by tens of percent during 2026. Overwrite the price with your own quote. For on-premise or allocated compute, leave it blank; GPU-hours still tell you how long the run will occupy your cluster.</p>
+        </div>
+      </article>
+
+      <article class="concept" id="concept-check">
+        <div class="concept-num">09</div>
+        <div>
+          <h3>Sanity check against published runs</h3>
+          <p><strong>DeepSeek-V3</strong> (37B active parameters, 14.8T tokens) reports 2.664M H800 GPU-hours for pretraining<sup class="cite"><a href="#src-deepseek">[9]</a></sup>. Here 6·N·D gives 3.3 × 10<sup>24</sup> FLOPs, an achieved throughput of about 343 TFLOP/s per GPU. That is about 35% of the H800's dense BF16 peak, or about 17% of its FP8 peak, the precision it actually trained in.</p>
+          <p><strong>Llama 3.1 405B</strong> (15.6T tokens, 3.8 × 10<sup>25</sup> FLOPs) reports 30.84M H100 GPU-hours<sup class="cite"><a href="#src-llama31card">[7]</a></sup>, about 341 TFLOP/s per GPU or 34.5% MFU. That is below the 38–43% steady-state MFU in the Llama 3 paper<sup class="cite"><a href="#src-llama3">[6]</a></sup>, a reminder that reported GPU-hour totals include more than steady-state training. Both examples load into the calculator from the example buttons above.</p>
+        </div>
+      </article>
+
+      <article class="concept" id="concept-missing">
+        <div class="concept-num">10</div>
+        <div>
+          <h3>What the estimate leaves out</h3>
+          <ul>
+            <li><strong>Failures and restarts.</strong> In a 54-day period of Llama 3 405B pretraining there were 466 job interruptions, yet effective training time stayed above 90%<sup class="cite"><a href="#src-llama3">[6]</a></sup>. Add a goodput margin of 5–15%.</li>
+            <li><strong>Experiments before the final run.</strong> Ablations, scaling-law sweeps and failed runs often add up to more compute than the final run itself.</li>
+            <li><strong>Everything around training.</strong> Data processing and tokenisation, evaluation, checkpointing, storage and networking.</li>
+            <li><strong>RL post-training</strong>, which is dominated by rollout generation (see 03).</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Hardware reference -->
+  <section class="section hardware" id="hardware">
+    <div class="section-inner">
+      <p class="section-label">Reference</p>
+      <h2 class="section-heading">GPU presets</h2>
+      <p class="section-intro">Dense (non-sparse) peak tensor-core throughput per GPU, in TFLOP/s, with the default price per GPU-hour each preset fills in. Throughput figures come from NVIDIA datasheets and announcements; see the notes and sources.</p>
+      <div class="table-scroll">
+        <table class="data" id="hardwareTable">
+          <thead>
+            <tr>
+              <th scope="col">GPU</th>
+              <th scope="col" class="num">Memory</th>
+              <th scope="col" class="num">BF16</th>
+              <th scope="col" class="num">FP8</th>
+              <th scope="col" class="num">FP4</th>
+              <th scope="col" class="num">Preset $/GPU-hr</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody id="hardwareBody"></tbody>
+        </table>
+      </div>
+      <p class="table-note">Prices are US dollars per GPU-hour, observed on 9 December 2026. Where both exist, they average the Ornn<sup class="cite" data-src="src-ornn"></sup> and Silicon Data<sup class="cite" data-src="src-silicondata"></sup> rental indices; otherwise the basis is given in the notes. They describe on-demand or short-term rentals from specialist GPU clouds. Hyperscalers charge more, and multi-node clusters with fast interconnect usually cost more than single nodes. A dash means we found no reliable public price; enter your own. Rubin Ultra (expected 2027) is not listed because its final specifications aren't published; use the Custom GPU option to model it.</p>
+    </div>
+  </section>
+
+  <!-- Sources -->
+  <section class="section sources" id="sources">
+    <div class="section-inner">
+      <p class="section-label">Sources</p>
+      <h2 class="section-heading">References</h2>
+      <ol id="sourcesList">
+        <li id="src-kaplan">Kaplan et al. (2020). <a href="https://www.alphaxiv.org/abs/2001.08361" target="_blank" rel="noopener">Scaling Laws for Neural Language Models</a>. Source of the 6N FLOPs-per-token approximation and the attention-FLOPs term.</li>
+        <li id="src-eleuther">Anthony, Biderman, Schoelkopf et al. (2023). <a href="https://blog.eleuther.ai/transformer-math/" target="_blank" rel="noopener">Transformer Math 101</a>. EleutherAI blog.</li>
+        <li id="src-magic">Magic (2026). <a href="https://magic.dev/blog/pretraining" target="_blank" rel="noopener">&gt;10x More Efficient Pretraining</a>. Magic blog.</li>
+        <li id="src-chinchilla">Hoffmann et al. (2022). <a href="https://www.alphaxiv.org/abs/2203.15556" target="_blank" rel="noopener">Training Compute-Optimal Large Language Models</a> (Chinchilla).</li>
+        <li id="src-palm">Chowdhery et al. (2022). <a href="https://www.alphaxiv.org/abs/2204.02311" target="_blank" rel="noopener">PaLM: Scaling Language Modeling with Pathways</a>. Defines MFU; reports 46.2% MFU for PaLM 540B.</li>
+        <li id="src-llama3">Llama Team, Meta (2024). <a href="https://www.alphaxiv.org/abs/2407.21783" target="_blank" rel="noopener">The Llama 3 Herd of Models</a>. Training-efficiency and reliability figures.</li>
+        <li id="src-llama31card">Meta (2024). <a href="https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md" target="_blank" rel="noopener">Llama 3.1 model card</a>. Training GPU-hours per model.</li>
+        <li id="src-megascale">Jiang et al. (2024). <a href="https://www.alphaxiv.org/abs/2402.15627" target="_blank" rel="noopener">MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs</a>.</li>
+        <li id="src-deepseek">DeepSeek-AI (2024). <a href="https://www.alphaxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-V3 Technical Report</a>.</li>
+        <!-- hardware-sources:start -->
+        <li id="src-nv-a100">NVIDIA. <a href="https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf" target="_blank" rel="noopener">A100 Tensor Core GPU datasheet</a>.</li>
+        <li id="src-nv-a40">NVIDIA. <a href="https://images.nvidia.com/content/Solutions/data-center/a40/nvidia-a40-datasheet.pdf" target="_blank" rel="noopener">A40 datasheet</a>.</li>
+        <li id="src-nv-a10">NVIDIA. <a href="https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a10/pdf/a10-datasheet.pdf" target="_blank" rel="noopener">A10 datasheet</a>.</li>
+        <li id="src-nv-h100">NVIDIA. <a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener">H100 Tensor Core GPU</a> (SXM and NVL specifications; figures quoted with sparsity, halved here).</li>
+        <li id="src-nv-h100-pcie">NVIDIA. <a href="https://www.nvidia.com/content/dam/en-zz/Solutions/gtcs22/data-center/h100/PB-11133-001_v01.pdf" target="_blank" rel="noopener">H100 PCIe product brief</a>.</li>
+        <li id="src-nv-h200">NVIDIA. <a href="https://www.nvidia.com/en-us/data-center/h200/" target="_blank" rel="noopener">H200 Tensor Core GPU</a> (SXM and NVL specifications).</li>
+        <li id="src-nv-gh200">NVIDIA. <a href="https://www.nvidia.com/en-us/data-center/grace-hopper-superchip/" target="_blank" rel="noopener">GH200 Grace Hopper Superchip</a> and linked datasheet.</li>
+        <li id="src-nv-hgx">NVIDIA. <a href="https://www.nvidia.com/en-us/data-center/hgx/" target="_blank" rel="noopener">HGX platform specifications</a> (HGX B200, HGX B300 and HGX Rubin NVL8).</li>
+        <li id="src-nv-gb200">NVIDIA. <a href="https://www.nvidia.com/en-us/data-center/gb200-nvl72/" target="_blank" rel="noopener">GB200 NVL72 specifications</a>.</li>
+        <li id="src-nv-bwultra">NVIDIA Developer Blog. <a href="https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era/" target="_blank" rel="noopener">Inside NVIDIA Blackwell Ultra: The Chip Powering the AI Factory Era</a>.</li>
+        <li id="src-nv-gb300">NVIDIA. <a href="https://www.nvidia.com/en-us/data-center/gb300-nvl72/" target="_blank" rel="noopener">GB300 NVL72 specifications</a>.</li>
+        <li id="src-nv-vr">NVIDIA. <a href="https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/" target="_blank" rel="noopener">Vera Rubin NVL72 specifications</a> (per-GPU figures marked dense, except NVFP4 inference).</li>
+        <li id="src-nv-rubin-pr">NVIDIA Newsroom (31 May 2026). <a href="https://nvidianews.nvidia.com/news/vera-rubin-full-production-agentic-ai-factory" target="_blank" rel="noopener">Vera Rubin in full production</a>.</li>
+        <!-- hardware-sources:end -->
+        <!-- price-sources:start -->
+        <li id="src-ornn">Ornn. <a href="https://data.ornn.com/" target="_blank" rel="noopener">Ornn Compute Price Index</a>, built from completed neocloud rentals; settlements of 8 Dec 2026 (H100 SXM $2.98, H200 $6.14, B200 $8.69, B300 $10.67, A100 $0.93 per GPU-hour).</li>
+        <li id="src-silicondata">Silicon Data. <a href="https://www.silicondata.com/products/silicon-index" target="_blank" rel="noopener">GPU rental price indices</a>, accessed 9 Dec 2026 (H100 $3.19, H200 $3.66, B200 $7.68, B300 $8.51, A100 $1.75 per GPU-hour).</li>
+        <li id="src-vast">Vast.ai. <a href="https://vast.ai/pricing" target="_blank" rel="noopener">Marketplace pricing</a>, offers observed 9 Dec 2026.</li>
+        <li id="src-runpod">RunPod. <a href="https://www.runpod.io/pricing" target="_blank" rel="noopener">GPU pricing</a>, accessed 9 Dec 2026.</li>
+        <li id="src-coreweave">CoreWeave. <a href="https://www.coreweave.com/pricing" target="_blank" rel="noopener">Pricing</a>, accessed 9 Dec 2026 (GB200 $55.08/hr per 4-GPU instance; H100 $64.56/hr per 8-GPU instance).</li>
+        <li id="src-aws-od">Amazon Web Services. <a href="https://aws.amazon.com/ec2/pricing/on-demand/" target="_blank" rel="noopener">EC2 On-Demand pricing</a>, accessed 9 Dec 2026 (p5.48xlarge, 8 × H100: $55.04/hr; p6-b200.48xlarge, 8 × B200: $113.93/hr; us-east-1).</li>
+        <li id="src-aws-cb">Amazon Web Services. <a href="https://aws.amazon.com/ec2/capacityblocks/pricing/" target="_blank" rel="noopener">EC2 Capacity Blocks for ML pricing</a>, accessed 9 Dec 2026 (GB200 72-GPU UltraServer $761.90/hr; p7-rubin.48xlarge, 8 × Rubin, $206.67/hr).</li>
+        <li id="src-azure">Microsoft. <a href="https://prices.azure.com/api/retail/prices" target="_blank" rel="noopener">Azure Retail Prices API</a>, accessed 9 Dec 2026 (ND96isr_H100_v5, 8 × H100: $98.32/hr pay-as-you-go).</li>
+        <li id="src-oracle">Oracle. <a href="https://www.oracle.com/cloud/compute/pricing/" target="_blank" rel="noopener">Compute pricing</a>, price list updated 3 Dec 2026.</li>
+        <li id="src-amcompute">amcompute. <a href="https://www.amcompute.com/gpu-cloud-prices/gb300" target="_blank" rel="noopener">GB300 cloud pricing</a>, data of 1 Dec 2026.</li>
+        <!-- price-sources:end -->
+      </ol>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- Mobile summary bar -->
+  <div class="mobile-summary" id="mobileSummary" aria-hidden="true">
+    <div><strong id="mobGpuHours">—</strong> GPU-hrs<br><span id="mobCost"></span></div>
+    <a href="#results" tabindex="-1">Results</a>
+  </div>
+
+  <div class="tooltip" id="tooltip" role="tooltip"></div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <div class="footer-brand">Geodesic Research</div>
+          <div class="footer-address">Contact us at: <a href="mailto:careers@geodesicresearch.org">careers@geodesicresearch.org</a></div>
+        </div>
+        <div class="footer-socials">
+          <a href="https://x.com/GeodesResearch" target="_blank" rel="noopener" class="footer-social-link" aria-label="X / Twitter">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/company/geodesic-research" target="_blank" rel="noopener" class="footer-social-link" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p style="margin: 0; line-height: 1.7;">Geodesic Research is a project of <a href="https://find-and-update.company-information.service.gov.uk/company/13653958" target="_blank" rel="noopener">Meridian Impact CIC</a>, a UK not-for-profit community interest company at Companies House (company number 13653958) with US 501(c)(3) equivalency.</p>
+        <p style="margin: 0;">&copy; 2026, Geodesic / Meridian CIC. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // ===================================================================
+    // GPU presets. Throughput is dense (no sparsity) peak tensor-core
+    // TFLOP/s per GPU. `price` is the default $/GPU-hour (null = none).
+    // `src` and `priceSrc` are ids of entries in the Sources list.
+    // ===================================================================
+    // gpu-data:start
+    // Specs checked against NVIDIA pages and prices observed on 9 Dec 2026.
+    const GPUS = [
+      // Ampere: no FP8 or FP4 tensor cores.
+      { id: 'a100-sxm-40', arch: 'Ampere', name: 'A100 SXM 40GB', mem: '40', bf16: 312, fp8: null, fp4: null,
+        price: 1.00, src: ['src-nv-a100'], priceSrc: ['src-ornn', 'src-vast'],
+        note: 'Price: A100 index and marketplace median; no 40GB-specific index exists.' },
+      { id: 'a100-sxm-80', arch: 'Ampere', name: 'A100 SXM 80GB', mem: '80', bf16: 312, fp8: null, fp4: null,
+        price: 1.50, src: ['src-nv-a100'], priceSrc: ['src-ornn', 'src-silicondata'],
+        note: 'Price: average of the A100 rental indices, rounded up.' },
+      { id: 'a100-pcie-80', arch: 'Ampere', name: 'A100 PCIe 80GB', mem: '80', bf16: 312, fp8: null, fp4: null,
+        price: 1.50, src: ['src-nv-a100'], priceSrc: ['src-ornn', 'src-silicondata'],
+        note: 'Same peak as SXM but a 300 W limit, so it sustains less. Priced as A100 80GB.' },
+      { id: 'a40', arch: 'Ampere', name: 'A40', mem: '48', bf16: 149.7, fp8: null, fp4: null,
+        price: null, src: ['src-nv-a40'], priceSrc: [], note: '' },
+      { id: 'a10', arch: 'Ampere', name: 'A10', mem: '24', bf16: 125, fp8: null, fp4: null,
+        price: null, src: ['src-nv-a10'], priceSrc: [], note: '' },
+      // Hopper
+      { id: 'h100-sxm', arch: 'Hopper', name: 'H100 SXM', mem: '80', bf16: 989.4, fp8: 1978.9, fp4: null,
+        price: 3.10, src: ['src-nv-h100'], priceSrc: ['src-silicondata', 'src-ornn'],
+        note: 'Price: average of two H100 rental indices ($3.19 and $2.98).' },
+      { id: 'h100-pcie', arch: 'Hopper', name: 'H100 PCIe', mem: '80', bf16: 756, fp8: 1513, fp4: null,
+        price: 2.50, src: ['src-nv-h100-pcie'], priceSrc: ['src-vast', 'src-runpod'],
+        note: 'Price: marketplace and RunPod rates; no index exists.' },
+      { id: 'h100-nvl', arch: 'Hopper', name: 'H100 NVL', mem: '94', bf16: 835, fp8: 1670, fp4: null,
+        price: null, src: ['src-nv-h100'], priceSrc: [], note: '' },
+      { id: 'h200-sxm', arch: 'Hopper', name: 'H200 SXM', mem: '141', bf16: 989.4, fp8: 1978.9, fp4: null,
+        price: 4.90, src: ['src-nv-h200'], priceSrc: ['src-silicondata', 'src-ornn'],
+        note: 'Same compute as H100 SXM with more, faster memory. Price: the two indices disagree ($3.66 and $6.14).' },
+      { id: 'h200-nvl', arch: 'Hopper', name: 'H200 NVL', mem: '141', bf16: 835, fp8: 1670, fp4: null,
+        price: 4.00, src: ['src-nv-h200'], priceSrc: ['src-vast'],
+        note: 'Price: marketplace median.' },
+      { id: 'gh200', arch: 'Hopper', name: 'GH200', mem: '96 / 144', bf16: 989.4, fp8: 1978.9, fp4: null,
+        price: null, src: ['src-nv-gh200'], priceSrc: [],
+        note: 'Grace Hopper superchip, GPU side.' },
+      { id: 'h800', arch: 'Hopper', name: 'H800 SXM', mem: '80', bf16: 989.4, fp8: 1978.9, fp4: null,
+        price: null, src: [], priceSrc: [],
+        note: 'China-market H100 variant with NVLink cut to 400 GB/s. No public NVIDIA datasheet; tensor throughput is reported to match H100 SXM.' },
+      // Blackwell
+      { id: 'b200', arch: 'Blackwell', name: 'B200 (HGX)', mem: '180', bf16: 2250, fp8: 4500, fp4: 9000,
+        price: 8.20, src: ['src-nv-hgx'], priceSrc: ['src-silicondata', 'src-ornn'],
+        note: 'HGX 8-GPU figures ÷ 8; BF16 and FP8 halved from the sparse figures.' },
+      { id: 'gb200', arch: 'Blackwell', name: 'GB200 (NVL72)', mem: '186', bf16: 2500, fp8: 5000, fp4: 10000,
+        price: 10.60, src: ['src-nv-gb200'], priceSrc: ['src-aws-cb', 'src-coreweave'],
+        note: 'NVL72 rack figures ÷ 72; a higher power limit than B200. Price: no index yet; close to the AWS Capacity Block rate.' },
+      { id: 'b300', arch: 'Blackwell', name: 'B300 (HGX)', mem: '288', bf16: 2250, fp8: 4500, fp4: 13500,
+        price: 9.60, src: ['src-nv-hgx', 'src-nv-bwultra'], priceSrc: ['src-silicondata', 'src-ornn'],
+        note: 'Blackwell Ultra. On this generation dense FP4 is ¾ of the sparse figure, not ½.' },
+      { id: 'gb300', arch: 'Blackwell', name: 'GB300 (NVL72)', mem: '288', bf16: 2500, fp8: 5000, fp4: 15000,
+        price: 15.40, src: ['src-nv-gb300', 'src-nv-bwultra'], priceSrc: ['src-amcompute', 'src-oracle'],
+        note: 'NVL72 rack figures ÷ 72. Price: median of a handful of on-demand offers; 1-year contracts run about $8–9.' },
+      // Rubin
+      { id: 'rubin', arch: 'Rubin', name: 'Rubin (VR NVL72 / HGX NVL8)', mem: '288', bf16: 4000, fp8: 17500, fp4: 35000,
+        price: 25.83, src: ['src-nv-vr', 'src-nv-rubin-pr'], priceSrc: ['src-aws-cb'],
+        note: 'Per GPU package (two compute dies), all marked dense by NVIDIA. FP4 is the NVFP4 training figure; the 50 PFLOP/s "inference" figure is sparse. Shipping since autumn 2026. Price: the only public rate, AWS Capacity Blocks ($206.67/hr per 8 GPUs); no on-demand market yet.' }
+    ];
+    // gpu-data:end
+
+    const ARCHS = ['Ampere', 'Hopper', 'Blackwell', 'Rubin'];
+    const GPU_BY_ID = {};
+    GPUS.forEach(function (g) { GPU_BY_ID[g.id] = g; });
+    const CUSTOM = 'custom';
+    const PREC_NAMES = { bf16: 'BF16', fp8: 'FP8', fp4: 'FP4' };
+    const PREC_ORDER = ['fp4', 'fp8', 'bf16'];
+    const COLORS = ['#1e7a56', '#d0802a', '#2f6fb0', '#c4475a', '#7d9a1e', '#7a58c0'];
+    const MAX_STAGES = 6;
+    const DEFAULT_MFU = 30;
+    const DEFAULT_GPU = 'h100-sxm';
+
+    // ---------- Helpers ----------
+    function $(id) { return document.getElementById(id); }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function isPos(n) { return typeof n === 'number' && isFinite(n) && n > 0; }
+
+    const SUFFIX = { k: 1e3, m: 1e6, b: 1e9, g: 1e9, t: 1e12, p: 1e15, q: 1e15 };
+
+    // Parses "8B", "1.5T", "70e9", "405,000,000,000", "800 billion".
+    function parseQty(str) {
+      if (str == null) return NaN;
+      let s = String(str).trim().toLowerCase().replace(/[,_\s]/g, '');
+      s = s.replace(/thousand$/, 'k').replace(/million$/, 'm').replace(/billion$/, 'b').replace(/trillion$/, 't').replace(/quadrillion$/, 'q');
+      const m = s.match(/^(\d*\.?\d+(?:e[+-]?\d+)?)([kmbgtpq])?$/);
+      if (!m) return NaN;
+      return parseFloat(m[1]) * (m[2] ? SUFFIX[m[2]] : 1);
+    }
+
+    function trimNum(x, sig) {
+      return String(parseFloat(x.toPrecision(sig || 4)));
+    }
+
+    // 8e9 -> "8B", 1.6e12 -> "1.6T"
+    function fmtQty(n) {
+      if (!isFinite(n)) return '—';
+      const units = [[1e15, 'Q'], [1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
+      for (let i = 0; i < units.length; i++) {
+        if (Math.abs(n) >= units[i][0]) return trimNum(n / units[i][0], 4) + units[i][1];
+      }
+      return trimNum(n, 4);
+    }
+
+    function fmtQtyWords(n) {
+      if (!isFinite(n)) return '—';
+      const units = [[1e15, 'quadrillion'], [1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million'], [1e3, 'thousand']];
+      for (let i = 0; i < units.length; i++) {
+        if (Math.abs(n) >= units[i][0]) return trimNum(n / units[i][0], 4) + ' ' + units[i][1];
+      }
+      return trimNum(n, 4);
+    }
+
+    // 9.6e22 -> "9.60 × 10<sup>22</sup>"
+    function fmtSci(n, digits) {
+      if (!isPos(n)) return '—';
+      let e = Math.floor(Math.log10(n));
+      let m = n / Math.pow(10, e);
+      let ms = m.toFixed(digits == null ? 2 : digits);
+      if (parseFloat(ms) >= 10) { e += 1; ms = (m / 10).toFixed(digits == null ? 2 : digits); }
+      return ms + ' × 10<sup>' + e + '</sup>';
+    }
+
+    function fmtInt(n) {
+      return Math.round(n).toLocaleString('en-US');
+    }
+
+    function fmtHours(n) {
+      if (!isFinite(n)) return '—';
+      if (n < 10) return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+      if (n < 100) return n.toLocaleString('en-US', { maximumFractionDigits: 1 });
+      return fmtInt(n);
+    }
+
+    function fmtMoney(n) {
+      if (!isFinite(n)) return '—';
+      if (n >= 1e9) return '$' + trimNum(n / 1e9, 3) + 'B';
+      if (n >= 1e6) return '$' + trimNum(n / 1e6, 3) + 'M';
+      if (n >= 100) return '$' + fmtInt(n);
+      return '$' + n.toFixed(2);
+    }
+
+    function fmtPrice(n) {
+      return '$' + (Math.round(n * 100) / 100).toFixed(2);
+    }
+
+    // Value for a price <input>: "8.20" rather than "8.2", but keep extra precision a user typed.
+    function priceVal(p) {
+      if (p === null || !isFinite(p)) return '';
+      return Math.abs(p * 100 - Math.round(p * 100)) < 1e-9 ? p.toFixed(2) : String(p);
+    }
+
+    function fmtTflops(n) {
+      if (!isFinite(n)) return '—';
+      return n >= 100 ? fmtInt(n) : trimNum(n, 3);
+    }
+
+    function fmtPct(x, d) {
+      if (!isFinite(x)) return '—';
+      return (x * 100).toFixed(d == null ? 1 : d).replace(/\.0$/, '') + '%';
+    }
+
+    // hours -> { main, sub }
+    function fmtDuration(h) {
+      if (!isPos(h)) return { main: '—', sub: '' };
+      if (h < 1) return { main: Math.max(1, Math.round(h * 60)) + ' min', sub: '' };
+      if (h < 48) return { main: trimNum(h, 3) + ' hours', sub: '' };
+      const d = h / 24;
+      if (d < 14) return { main: trimNum(d, 3) + ' days', sub: '' };
+      if (d < 60) return { main: trimNum(d, 3) + ' days', sub: '≈ ' + trimNum(d / 7, 2) + ' weeks' };
+      if (d < 730) return { main: fmtInt(d) + ' days', sub: '≈ ' + trimNum(d / 30.44, 2) + ' months' };
+      return { main: trimNum(d / 365.25, 3) + ' years', sub: fmtInt(d) + ' days' };
+    }
+
+    function srcNumber(id) {
+      const li = document.getElementById(id);
+      if (!li || !li.parentElement) return null;
+      return Array.prototype.indexOf.call(li.parentElement.children, li) + 1;
+    }
+
+    function citeHTML(ids) {
+      return (ids || []).map(function (id) {
+        const n = srcNumber(id);
+        return n ? '<sup class="cite"><a href="#' + esc(id) + '">[' + n + ']</a></sup>' : '';
+      }).join('');
+    }
+
+    function gpuName(id) {
+      return id === CUSTOM ? 'Custom GPU' : (GPU_BY_ID[id] ? GPU_BY_ID[id].name : id);
+    }
+
+    function presetPrice(id) {
+      const g = GPU_BY_ID[id];
+      return g && g.price != null ? g.price : null;
+    }
+
+    // ---------- State ----------
+    function makeHw(gpu, count, price) {
+      return { gpu: gpu, count: count, price: price === undefined ? presetPrice(gpu) : price, custom: 1000 };
+    }
+
+    function makeStage(name, tokens, share, mfu) {
+      return { name: name, tokens: tokens, share: share, eff: 'mfu', mfu: mfu, obs: null, own: false, hw: null };
+    }
+
+    const EXAMPLES = {
+      staged: function () {
+        return {
+          params: '8B', mode: 'share', total: '1T', precision: 'bf16',
+          hw: makeHw(DEFAULT_GPU, 256),
+          stages: [
+            makeStage('Pretraining', '800B', 80, 40),
+            makeStage('Midtraining', '100B', 10, 30),
+            makeStage('SFT', '100B', 10, 30)
+          ]
+        };
+      },
+      deepseek: function () {
+        // DeepSeek-V3: 37B active, 14.8T tokens, 2,048 H800s; the report assumes $2/GPU-hour.
+        return {
+          params: '37B', mode: 'tokens', total: '14.8T', precision: 'bf16',
+          hw: makeHw('h800', 2048, 2),
+          stages: [makeStage('Pretraining', '14.8T', 100, 34.6)]
+        };
+      },
+      llama: function () {
+        // Llama 3.1 405B: 15.6T tokens on up to 16,384 H100s.
+        return {
+          params: '405B', mode: 'tokens', total: '15.6T', precision: 'bf16',
+          hw: makeHw('h100-sxm', 16384),
+          stages: [makeStage('Pretraining', '15.6T', 100, 34.5)]
+        };
+      }
+    };
+
+    function sanitize(raw) {
+      if (!raw || typeof raw !== 'object' || !Array.isArray(raw.stages) || !raw.stages.length) return null;
+      const str = function (v, d, max) { return typeof v === 'string' ? v.slice(0, max || 32) : d; };
+      const num = function (v, d) { return typeof v === 'number' && isFinite(v) ? v : d; };
+      const hw = function (h) {
+        h = h && typeof h === 'object' ? h : {};
+        const gpu = (h.gpu === CUSTOM || GPU_BY_ID[h.gpu]) ? h.gpu : DEFAULT_GPU;
+        return {
+          gpu: gpu,
+          count: Math.max(1, Math.round(num(h.count, 8))),
+          price: h.price === null ? null : num(h.price, presetPrice(gpu)),
+          custom: num(h.custom, 1000)
+        };
+      };
+      return {
+        params: str(raw.params, '8B'),
+        mode: raw.mode === 'share' ? 'share' : 'tokens',
+        total: str(raw.total, '1T'),
+        precision: PREC_NAMES[raw.precision] ? raw.precision : 'bf16',
+        hw: hw(raw.hw),
+        stages: raw.stages.slice(0, MAX_STAGES).map(function (s, i) {
+          s = s && typeof s === 'object' ? s : {};
+          return {
+            name: str(s.name, 'Stage ' + (i + 1), 40),
+            tokens: str(s.tokens, '100B'),
+            share: num(s.share, 0),
+            eff: s.eff === 'obs' ? 'obs' : 'mfu',
+            mfu: num(s.mfu, DEFAULT_MFU),
+            obs: s.obs === null ? null : num(s.obs, null),
+            own: !!s.own,
+            hw: s.own ? hw(s.hw) : null
+          };
+        })
+      };
+    }
+
+    function b64urlEncode(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function b64urlDecode(s) {
+      s = s.replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      const bin = atob(s);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function loadFromHash() {
+      const m = location.hash.match(/^#s=([A-Za-z0-9_-]+)$/);
+      if (!m) return null;
+      try { return sanitize(JSON.parse(b64urlDecode(m[1]))); } catch (e) { return null; }
+    }
+
+    let hashTimer = null;
+    function saveToHash() {
+      clearTimeout(hashTimer);
+      hashTimer = setTimeout(function () {
+        const url = location.pathname + location.search + '#s=' + b64urlEncode(JSON.stringify(state));
+        history.replaceState(null, '', url);
+      }, 250);
+    }
+
+    let state = loadFromHash() || EXAMPLES.staged();
+
+    // ---------- Calculation ----------
+    function peakFor(hw) {
+      const want = state.precision;
+      if (hw.gpu === CUSTOM) return { tflops: hw.custom, prec: want, fellBack: false };
+      const g = GPU_BY_ID[hw.gpu];
+      for (let i = PREC_ORDER.indexOf(want); i < PREC_ORDER.length; i++) {
+        const p = PREC_ORDER[i];
+        if (g[p] != null) return { tflops: g[p], prec: p, fellBack: p !== want };
+      }
+      return { tflops: g.bf16, prec: 'bf16', fellBack: want !== 'bf16' };
+    }
+
+    function stageTokens(st) {
+      if (state.mode === 'tokens') return parseQty(st.tokens);
+      return (st.share / 100) * parseQty(state.total);
+    }
+
+    function compute() {
+      const N = parseQty(state.params);
+      const rows = state.stages.map(function (st, i) {
+        const hw = st.own && st.hw ? st.hw : state.hw;
+        const peak = peakFor(hw);
+        const D = stageTokens(st);
+        const achieved = st.eff === 'mfu' ? peak.tflops * st.mfu / 100 : st.obs;
+        const C = 6 * N * D;
+        const ok = isPos(N) && isPos(D) && isPos(achieved) && isPos(hw.count);
+        const gpuHours = ok ? C / (achieved * 1e12) / 3600 : NaN;
+        const price = isFinite(hw.price) && hw.price !== null && hw.price >= 0 ? hw.price : null;
+        return {
+          i: i, st: st, hw: hw, peak: peak, D: D, C: C, ok: ok,
+          achieved: achieved,
+          mfu: isPos(peak.tflops) ? achieved / peak.tflops : NaN,
+          gpuHours: gpuHours,
+          wall: ok ? gpuHours / hw.count : NaN,
+          price: price,
+          cost: ok && price !== null ? gpuHours * price : NaN,
+          tps: isPos(N) && isPos(achieved) ? achieved * 1e12 / (6 * N) : NaN,
+          color: COLORS[i % COLORS.length]
+        };
+      });
+      const valid = rows.filter(function (r) { return r.ok; });
+      const sum = function (k) { return valid.reduce(function (a, r) { return a + r[k]; }, 0); };
+      const allPriced = valid.length > 0 && valid.every(function (r) { return r.price !== null; });
+      const D = rows.reduce(function (a, r) { return a + (isPos(r.D) ? r.D : 0); }, 0);
+      return {
+        N: N, rows: rows, valid: valid,
+        allOk: rows.length > 0 && valid.length === rows.length,
+        C: sum('C'), gpuHours: sum('gpuHours'), wall: sum('wall'),
+        cost: valid.reduce(function (a, r) { return a + (isFinite(r.cost) ? r.cost : 0); }, 0),
+        anyPriced: valid.some(function (r) { return r.price !== null; }),
+        allPriced: allPriced,
+        D: D
+      };
+    }
+
+    // ---------- Rendering: inputs ----------
+    function gpuOptionsHTML(selected) {
+      let html = '';
+      ARCHS.forEach(function (arch) {
+        const gs = GPUS.filter(function (g) { return g.arch === arch; });
+        if (!gs.length) return;
+        html += '<optgroup label="' + esc(arch) + '">';
+        gs.forEach(function (g) {
+          html += '<option value="' + esc(g.id) + '"' + (g.id === selected ? ' selected' : '') + '>' + esc(g.name) + '</option>';
+        });
+        html += '</optgroup>';
+      });
+      html += '<optgroup label="Other"><option value="' + CUSTOM + '"' + (selected === CUSTOM ? ' selected' : '') + '>Custom (enter peak TFLOP/s)</option></optgroup>';
+      return html;
+    }
+
+    function setPressed(seg, value) {
+      seg.querySelectorAll('button').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.v === value ? 'true' : 'false');
+      });
+    }
+
+    function renderGlobalInputs() {
+      $('params').value = state.params;
+      $('totalTokens').value = state.total;
+      $('gpuSelect').innerHTML = gpuOptionsHTML(state.hw.gpu);
+      $('customPeakField').hidden = state.hw.gpu !== CUSTOM;
+      $('customPeak').value = state.hw.custom;
+      $('gpuCount').value = state.hw.count;
+      $('price').value = priceVal(state.hw.price);
+      setPressed($('precisionSeg'), state.precision);
+      setPressed($('modeSeg'), state.mode);
+      $('totalField').hidden = state.mode !== 'share';
+      renderPrecisionSupport();
+    }
+
+    function renderPrecisionSupport() {
+      const g = GPU_BY_ID[state.hw.gpu];
+      $('precisionSeg').querySelectorAll('button').forEach(function (b) {
+        const unsupported = g && g[b.dataset.v] == null;
+        b.classList.toggle('unsupported', !!unsupported);
+        b.title = unsupported ? g.name + ' has no ' + PREC_NAMES[b.dataset.v] + ' tensor-core support' : '';
+      });
+    }
+
+    function hwBlockHTML(hw, i) {
+      const p = 'st' + i + '-';
+      return '' +
+        '<div class="stage-hw"><div class="fields">' +
+          '<div class="field field--wide"><label for="' + p + 'gpu">GPU type</label>' +
+            '<div class="input-wrap"><select id="' + p + 'gpu" data-f="hw-gpu">' + gpuOptionsHTML(hw.gpu) + '</select></div></div>' +
+          (hw.gpu === CUSTOM ?
+            '<div class="field field--wide"><label for="' + p + 'custom">Peak dense throughput per GPU</label>' +
+              '<div class="input-wrap"><input id="' + p + 'custom" type="number" min="0" step="any" inputmode="decimal" data-f="hw-custom" value="' + esc(hw.custom) + '"><span class="affix">TFLOP/s</span></div></div>' : '') +
+          '<div class="field"><label for="' + p + 'count">Number of GPUs</label>' +
+            '<div class="input-wrap"><input id="' + p + 'count" type="number" min="1" step="1" inputmode="numeric" data-f="hw-count" value="' + esc(hw.count) + '"><span class="affix">GPUs</span></div></div>' +
+          '<div class="field"><label for="' + p + 'price">Cost per GPU-hour</label>' +
+            '<div class="input-wrap"><span class="affix affix--pre">$</span><input id="' + p + 'price" type="number" min="0" step="any" inputmode="decimal" placeholder="optional" data-f="hw-price" value="' + esc(priceVal(hw.price)) + '"><span class="affix">/ GPU-hr</span></div></div>' +
+          '<p class="hint field--wide" data-hint="hw"></p>' +
+        '</div></div>';
+    }
+
+    function stageHTML(st, i) {
+      const p = 'st' + i + '-';
+      const color = COLORS[i % COLORS.length];
+      const canRemove = state.stages.length > 1;
+      const amount = state.mode === 'tokens'
+        ? '<label for="' + p + 'amt">Tokens</label>' +
+          '<div class="input-wrap"><input id="' + p + 'amt" type="text" autocomplete="off" spellcheck="false" data-f="tokens" value="' + esc(st.tokens) + '" placeholder="e.g. 500B"><span class="affix">tokens</span></div>'
+        : '<label for="' + p + 'amt">Share of total tokens</label>' +
+          '<div class="input-wrap"><input id="' + p + 'amt" type="number" min="0" max="100" step="any" inputmode="decimal" data-f="share" value="' + esc(st.share) + '"><span class="affix">%</span></div>';
+      const effIsMfu = st.eff === 'mfu';
+      return '' +
+        '<div class="stage" data-i="' + i + '" style="--stage-color:' + color + '">' +
+          '<div class="stage-head">' +
+            '<span class="stage-num" aria-hidden="true">' + String(i + 1).padStart(2, '0') + '</span>' +
+            '<input class="stage-name" type="text" maxlength="40" data-f="name" value="' + esc(st.name) + '" aria-label="Name of stage ' + (i + 1) + '">' +
+            '<button type="button" class="icon-btn" data-act="remove" aria-label="Remove stage ' + (i + 1) + '"' + (canRemove ? '' : ' disabled') + '>' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+            '</button>' +
+          '</div>' +
+          '<div class="fields">' +
+            '<div class="field"><div class="field-label-row">' + amount.split('</label>')[0] + '</label></div>' +
+              amount.split('</label>')[1] +
+              '<p class="hint" data-hint="amt"></p></div>' +
+            '<div class="field">' +
+              '<div class="field-label-row">' +
+                '<label for="' + p + 'eff">Efficiency</label>' +
+                '<div class="seg seg--sm" role="group" aria-label="Efficiency input for stage ' + (i + 1) + '">' +
+                  '<button type="button" data-act="eff" data-v="mfu" aria-pressed="' + effIsMfu + '">MFU</button>' +
+                  '<button type="button" data-act="eff" data-v="obs" aria-pressed="' + !effIsMfu + '">Observed</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="input-wrap"><input id="' + p + 'eff" type="number" min="0" step="any" inputmode="decimal" data-f="' + (effIsMfu ? 'mfu' : 'obs') + '" value="' + esc(effIsMfu ? st.mfu : (st.obs == null ? '' : st.obs)) + '"><span class="affix">' + (effIsMfu ? '% MFU' : 'TFLOP/s per GPU') + '</span></div>' +
+              '<p class="hint" data-hint="eff"></p>' +
+            '</div>' +
+          '</div>' +
+          '<label class="stage-own"><input type="checkbox" data-f="own"' + (st.own ? ' checked' : '') + '> Use different hardware for this stage</label>' +
+          (st.own && st.hw ? hwBlockHTML(st.hw, i) : '') +
+          '<p class="stage-result" data-out="result"></p>' +
+        '</div>';
+    }
+
+    function renderStages() {
+      $('stages').innerHTML = state.stages.map(stageHTML).join('');
+      $('addStage').disabled = state.stages.length >= MAX_STAGES;
+      $('addStage').lastChild.textContent = state.stages.length >= MAX_STAGES ? ' Up to ' + MAX_STAGES + ' stages' : ' Add stage';
+    }
+
+    function renderAll() {
+      renderGlobalInputs();
+      renderStages();
+      update();
+    }
+
+    // ---------- Rendering: outputs ----------
+    const WARN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
+
+    function peakText(hw, peak) {
+      const g = GPU_BY_ID[hw.gpu];
+      let t = 'Peak dense ' + PREC_NAMES[peak.prec] + ': <strong>' + fmtTflops(peak.tflops) + ' TFLOP/s</strong> per GPU';
+      if (g) t += ' · ' + g.mem + ' GB' + citeHTML(g.src);
+      if (peak.fellBack) t += ' <span class="warn">(' + esc(gpuName(hw.gpu)) + ' has no ' + PREC_NAMES[state.precision] + ' support; using ' + PREC_NAMES[peak.prec] + ')</span>';
+      return t;
+    }
+
+    function priceText(hw) {
+      const pp = presetPrice(hw.gpu);
+      const g = GPU_BY_ID[hw.gpu];
+      if (pp === null) return hw.gpu === CUSTOM ? 'Enter your price, or leave blank to skip cost.' : 'No public rental price for this GPU. Enter your own, or leave blank.';
+      let t = 'Preset: ' + fmtPrice(pp) + '/hr typical rental rate' + citeHTML(g.priceSrc);
+      if (hw.price === null || Math.abs(hw.price - pp) > 1e-9) t += ' · <button type="button" class="link-btn" data-act="use-preset">Use preset</button>';
+      return t;
+    }
+
+    function update() {
+      const r = compute();
+      const N = r.N;
+
+      // Model hint
+      $('paramsWrap').classList.toggle('invalid', !isPos(N));
+      $('paramsHint').innerHTML = isPos(N)
+        ? '= ' + esc(fmtQtyWords(N)) + ' parameters · 6N = ' + fmtSci(6 * N) + ' FLOPs per token'
+        : '<span class="warn">Enter a number such as 8B, 70e9 or 405,000,000,000.</span>';
+
+      // Total tokens hint (share mode)
+      const T = parseQty(state.total);
+      $('totalWrap').classList.toggle('invalid', state.mode === 'share' && !isPos(T));
+      $('totalHint').innerHTML = isPos(T)
+        ? '= ' + esc(fmtQtyWords(T)) + ' tokens' + (isPos(N) ? ' · ' + fmtInt(T / N) + ' tokens per parameter' : '')
+        : '<span class="warn">Enter a number such as 1T, 500B or 2.5e12.</span>';
+
+      // Global hardware hints
+      const gPeak = peakFor(state.hw);
+      $('peakHint').innerHTML = peakText(state.hw, gPeak);
+      $('priceHint').innerHTML = priceText(state.hw);
+      $('countHint').innerHTML = isPos(state.hw.count) ? '' : '<span class="warn">Enter at least 1 GPU.</span>';
+
+      // Per-stage hints and inline results
+      r.rows.forEach(function (row) {
+        const el = document.querySelector('.stage[data-i="' + row.i + '"]');
+        if (!el) return;
+        const st = row.st;
+        const amtHint = el.querySelector('[data-hint="amt"]');
+        if (state.mode === 'tokens') {
+          amtHint.innerHTML = isPos(row.D)
+            ? '= ' + esc(fmtQtyWords(row.D)) + (r.D > 0 && r.rows.length > 1 ? ' · ' + fmtPct(row.D / r.D) + ' of all tokens' : '')
+            : '<span class="warn">Enter a number such as 500B or 1.5T.</span>';
+        } else {
+          amtHint.innerHTML = isPos(row.D) ? '= ' + esc(fmtQty(row.D)) + ' tokens' : (st.share > 0 ? '' : '<span class="warn">Enter a share above 0%.</span>');
+        }
+        const effHint = el.querySelector('[data-hint="eff"]');
+        if (st.eff === 'mfu') {
+          effHint.innerHTML = isPos(row.achieved)
+            ? '= ' + fmtTflops(row.achieved) + ' TFLOP/s per GPU (' + PREC_NAMES[row.peak.prec] + ')'
+            : '<span class="warn">Enter an MFU above 0%.</span>';
+        } else {
+          effHint.innerHTML = isPos(row.achieved)
+            ? '= ' + fmtPct(row.mfu) + ' MFU vs ' + esc(gpuName(row.hw.gpu)) + ' ' + PREC_NAMES[row.peak.prec] + ' peak'
+            : '<span class="warn">Enter achieved TFLOP/s per GPU.</span>';
+        }
+        const hwHint = el.querySelector('[data-hint="hw"]');
+        if (hwHint) hwHint.innerHTML = peakText(row.hw, row.peak) + '<br>' + priceText(row.hw);
+        const out = el.querySelector('[data-out="result"]');
+        if (row.ok) {
+          const dur = fmtDuration(row.wall);
+          out.innerHTML = '<span><strong>' + fmtHours(row.gpuHours) + '</strong> GPU-hours</span>' +
+            '<span><strong>' + dur.main + '</strong> on ' + fmtInt(row.hw.count) + ' GPUs</span>' +
+            (isFinite(row.cost) ? '<span><strong>' + fmtMoney(row.cost) + '</strong></span>' : '');
+        } else {
+          out.innerHTML = '<span>Complete the inputs to see this stage\'s estimate.</span>';
+        }
+      });
+
+      // Headline results
+      const has = r.valid.length > 0;
+      const mixedGpus = r.valid.some(function (row) { return row.hw.gpu !== r.valid[0].hw.gpu; });
+      $('resGpuHours').innerHTML = has ? fmtHours(r.gpuHours) + '<span class="unit">GPU-hours</span>' : '—';
+      if (has) {
+        let sub = '≈ ' + fmtHours(r.gpuHours / 24) + ' GPU-days';
+        if (mixedGpus) sub += ', summed across GPU types';
+        else sub += ' on ' + esc(gpuName(r.valid[0].hw.gpu));
+        if (!r.allOk) sub += ' · some stages incomplete';
+        $('resGpuHoursSub').innerHTML = sub;
+      } else {
+        $('resGpuHoursSub').textContent = 'Complete the inputs to see an estimate.';
+      }
+
+      const dur = fmtDuration(r.wall);
+      $('resWall').textContent = has ? dur.main : '—';
+      $('resWallSub').textContent = has
+        ? [dur.sub, r.valid.length > 1 ? 'stages back to back' : 'on ' + fmtInt(r.valid[0].hw.count) + ' GPUs'].filter(Boolean).join(', ')
+        : '';
+
+      if (has && r.anyPriced) {
+        $('resCost').textContent = fmtMoney(r.cost);
+        $('resCostSub').textContent = r.allPriced
+          ? (mixedGpus || r.valid.some(function (row) { return row.price !== r.valid[0].price; }) ? 'at the prices per stage' : 'at ' + fmtPrice(r.valid[0].price) + ' per GPU-hour')
+          : 'excludes stages without a price';
+      } else {
+        $('resCost').textContent = '—';
+        $('resCostSub').textContent = has ? 'enter a price per GPU-hour' : '';
+      }
+
+      $('resFlops').innerHTML = has ? fmtSci(r.C) : '—';
+      $('resTpp').textContent = isPos(N) && r.D > 0 ? fmtInt(r.D / N) : '—';
+
+      // Share bar + legend
+      const bar = $('shareBar');
+      const legend = $('shareLegend');
+      if (has && r.gpuHours > 0) {
+        bar.innerHTML = r.valid.map(function (row) {
+          const share = row.gpuHours / r.gpuHours;
+          return '<div class="share-seg" tabindex="0" style="flex-grow:' + row.gpuHours + ';--seg:' + row.color + '" data-tip="' +
+            esc('<strong>' + esc(row.st.name) + '</strong><br>' + fmtHours(row.gpuHours) + ' GPU-hours · ' + fmtPct(share)) +
+            '" aria-label="' + esc(row.st.name + ': ' + fmtHours(row.gpuHours) + ' GPU-hours, ' + fmtPct(share)) + '"></div>';
+        }).join('');
+        legend.innerHTML = r.valid.map(function (row) {
+          return '<li style="--seg:' + row.color + '"><span class="swatch"></span>' + esc(row.st.name) + ' <span class="pct">' + fmtPct(row.gpuHours / r.gpuHours) + '</span></li>';
+        }).join('');
+        $('shareBlock').hidden = false;
+      } else {
+        bar.innerHTML = '';
+        legend.innerHTML = '';
+        $('shareBlock').hidden = true;
+      }
+
+      // Warnings
+      const warns = [];
+      if (state.mode === 'share') {
+        const s = state.stages.reduce(function (a, st) { return a + (isFinite(st.share) ? st.share : 0); }, 0);
+        if (Math.abs(s - 100) > 0.01) warns.push('Stage shares add up to ' + trimNum(s, 4) + '%, not 100%. Each stage still trains on its share of the total.');
+      }
+      r.rows.forEach(function (row) {
+        const name = esc(row.st.name);
+        if (isFinite(row.mfu) && row.mfu > 1) warns.push(name + ': efficiency is above 100% of peak, which is impossible. Check the inputs.');
+        else if (isFinite(row.mfu) && row.mfu > 0.6) warns.push(name + ': ' + fmtPct(row.mfu) + ' MFU is above what large public runs report (up to about 55%).');
+        if (row.hw.gpu === CUSTOM && !isPos(row.hw.custom) && row.st.eff === 'mfu') warns.push(name + ': enter a peak TFLOP/s for the custom GPU.');
+      });
+      $('warnings').innerHTML = warns.map(function (w) { return '<li>' + WARN_ICON + '<span>' + w + '</span></li>'; }).join('');
+
+      // Breakdown table
+      // One wrapper per cell so the mobile card layout keeps each value together.
+      const td = function (label, html, num) {
+        if (html === '') return '<td class="empty-cell"></td>';
+        return '<td' + (num ? ' class="num"' : '') + ' data-label="' + label + '"><span>' + html + '</span></td>';
+      };
+      $('breakdownBody').innerHTML = r.rows.map(function (row) {
+        const dur = fmtDuration(row.wall);
+        const hwLabel = fmtInt(row.hw.count) + ' × ' + esc(gpuName(row.hw.gpu)) + ' <span class="muted">' + PREC_NAMES[row.peak.prec] + '</span>';
+        return '<tr>' +
+          '<td class="stage-td"><span class="stage-cell" style="--seg:' + row.color + '"><span class="swatch"></span>' + esc(row.st.name) + '</span></td>' +
+          td('Tokens', isPos(row.D) ? fmtQty(row.D) : '—', true) +
+          td('Compute', row.ok ? fmtSci(row.C) : '—', true) +
+          td('Hardware', hwLabel) +
+          td('MFU', fmtPct(row.mfu), true) +
+          td('TFLOP/s / GPU', fmtTflops(row.achieved), true) +
+          td('Tokens/s / GPU', isFinite(row.tps) ? fmtInt(row.tps) : '—', true) +
+          td('GPU-hours', row.ok ? fmtHours(row.gpuHours) : '—', true) +
+          td('Wall-clock', row.ok ? dur.main : '—', true) +
+          td('Cost', isFinite(row.cost) ? fmtMoney(row.cost) : '—', true) +
+        '</tr>';
+      }).join('');
+      $('breakdownFoot').innerHTML = r.rows.length > 1 && has ? '<tr>' +
+        '<td class="stage-td">Total</td>' +
+        td('Tokens', fmtQty(r.D), true) +
+        td('Compute', fmtSci(r.C), true) +
+        td('', '') + td('', '') + td('', '') + td('', '') +
+        td('GPU-hours', fmtHours(r.gpuHours), true) +
+        td('Wall-clock', fmtDuration(r.wall).main, true) +
+        td('Cost', r.anyPriced ? fmtMoney(r.cost) : '—', true) +
+      '</tr>' : '';
+
+      // Mobile summary
+      $('mobGpuHours').textContent = has ? fmtHours(r.gpuHours) : '—';
+      $('mobCost').textContent = has ? [dur.main, r.anyPriced ? fmtMoney(r.cost) : ''].filter(Boolean).join(' · ') : '';
+
+      saveToHash();
+    }
+
+    // ---------- Hardware reference table ----------
+    function renderHardwareTable() {
+      let html = '';
+      ARCHS.forEach(function (arch) {
+        const gs = GPUS.filter(function (g) { return g.arch === arch; });
+        if (!gs.length) return;
+        html += '<tr class="group"><td colspan="7">' + esc(arch) + '</td></tr>';
+        gs.forEach(function (g) {
+          const cell = function (v) { return v == null ? '<span class="muted">—</span>' : fmtTflops(v); };
+          html += '<tr>' +
+            '<td class="gpu-name">' + esc(g.name) + citeHTML(g.src) + '</td>' +
+            '<td class="num">' + (g.mem ? g.mem + ' GB' : '—') + '</td>' +
+            '<td class="num">' + cell(g.bf16) + '</td>' +
+            '<td class="num">' + cell(g.fp8) + '</td>' +
+            '<td class="num">' + cell(g.fp4) + '</td>' +
+            '<td class="num">' + (g.price == null ? '<span class="muted">—</span>' : fmtPrice(g.price) + citeHTML(g.priceSrc)) + '</td>' +
+            '<td class="note-cell">' + (g.note || '') + '</td>' +
+          '</tr>';
+        });
+      });
+      $('hardwareBody').innerHTML = html;
+    }
+
+    // ---------- Events ----------
+    function stageIndex(el) {
+      const s = el.closest('.stage');
+      return s ? parseInt(s.dataset.i, 10) : -1;
+    }
+
+    function numOrNull(v) {
+      if (v === '' || v == null) return null;
+      const n = parseFloat(v);
+      return isFinite(n) ? n : null;
+    }
+
+    $('params').addEventListener('input', function (e) { state.params = e.target.value; update(); });
+    $('totalTokens').addEventListener('input', function (e) { state.total = e.target.value; update(); });
+
+    $('gpuSelect').addEventListener('change', function (e) {
+      state.hw.gpu = e.target.value;
+      const pp = presetPrice(state.hw.gpu);
+      if (pp !== null) state.hw.price = pp;
+      $('price').value = priceVal(state.hw.price);
+      $('customPeakField').hidden = state.hw.gpu !== CUSTOM;
+      renderPrecisionSupport();
+      update();
+    });
+    $('customPeak').addEventListener('input', function (e) { state.hw.custom = numOrNull(e.target.value); update(); });
+    $('gpuCount').addEventListener('input', function (e) { state.hw.count = numOrNull(e.target.value); update(); });
+    $('price').addEventListener('input', function (e) { state.hw.price = numOrNull(e.target.value); update(); });
+
+    $('precisionSeg').addEventListener('click', function (e) {
+      const b = e.target.closest('button');
+      if (!b) return;
+      state.precision = b.dataset.v;
+      setPressed($('precisionSeg'), state.precision);
+      update();
+    });
+
+    $('modeSeg').addEventListener('click', function (e) {
+      const b = e.target.closest('button');
+      if (!b || b.dataset.v === state.mode) return;
+      if (b.dataset.v === 'share') {
+        const toks = state.stages.map(function (st) { return parseQty(st.tokens); });
+        const total = toks.reduce(function (a, t) { return a + (isPos(t) ? t : 0); }, 0);
+        if (total > 0) {
+          state.total = fmtQty(total);
+          state.stages.forEach(function (st, i) { st.share = isPos(toks[i]) ? parseFloat((toks[i] / total * 100).toFixed(2)) : 0; });
+        }
+      } else {
+        const T = parseQty(state.total);
+        state.stages.forEach(function (st) { if (isPos(T) && isPos(st.share)) st.tokens = fmtQty(T * st.share / 100); });
+      }
+      state.mode = b.dataset.v;
+      renderAll();
+    });
+
+    $('addStage').addEventListener('click', function () {
+      if (state.stages.length >= MAX_STAGES) return;
+      const n = state.stages.length + 1;
+      state.stages.push(makeStage('Stage ' + n, '100B', 10, DEFAULT_MFU));
+      renderStages();
+      update();
+      const last = document.querySelector('.stage[data-i="' + (n - 1) + '"] .stage-name');
+      if (last) { last.focus(); last.select(); }
+    });
+
+    document.querySelectorAll('[data-example]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state = EXAMPLES[b.dataset.example]();
+        renderAll();
+        $('calculator').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    $('resetBtn').addEventListener('click', function () {
+      state = EXAMPLES.staged();
+      renderAll();
+    });
+
+    $('copyLink').addEventListener('click', function () {
+      clearTimeout(hashTimer);
+      const url = location.origin + location.pathname + '#s=' + b64urlEncode(JSON.stringify(state));
+      history.replaceState(null, '', url);
+      const label = $('copyLink').querySelector('span');
+      const done = function (msg) {
+        label.textContent = msg;
+        setTimeout(function () { label.textContent = 'Copy link'; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { done('Link copied'); }, function () { done('Copy from address bar'); });
+      } else {
+        done('Copy from address bar');
+      }
+    });
+
+    // "Use preset" links (global hint and per-stage hints)
+    document.addEventListener('click', function (e) {
+      const b = e.target.closest('[data-act="use-preset"]');
+      if (!b) return;
+      const i = stageIndex(b);
+      const hw = i >= 0 ? state.stages[i].hw : state.hw;
+      hw.price = presetPrice(hw.gpu);
+      if (i >= 0) {
+        const inp = document.querySelector('.stage[data-i="' + i + '"] [data-f="hw-price"]');
+        if (inp) inp.value = priceVal(hw.price);
+      } else {
+        $('price').value = priceVal(hw.price);
+      }
+      update();
+    });
+
+    // Stage inputs (delegated)
+    $('stages').addEventListener('input', function (e) {
+      const t = e.target;
+      const i = stageIndex(t);
+      if (i < 0) return;
+      const st = state.stages[i];
+      switch (t.dataset.f) {
+        case 'name': st.name = t.value; break;
+        case 'tokens': st.tokens = t.value; break;
+        case 'share': st.share = numOrNull(t.value); break;
+        case 'mfu': st.mfu = numOrNull(t.value); break;
+        case 'obs': st.obs = numOrNull(t.value); break;
+        case 'hw-custom': st.hw.custom = numOrNull(t.value); break;
+        case 'hw-count': st.hw.count = numOrNull(t.value); break;
+        case 'hw-price': st.hw.price = numOrNull(t.value); break;
+        default: return;
+      }
+      update();
+    });
+
+    $('stages').addEventListener('change', function (e) {
+      const t = e.target;
+      const i = stageIndex(t);
+      if (i < 0) return;
+      const st = state.stages[i];
+      if (t.dataset.f === 'own') {
+        st.own = t.checked;
+        if (st.own && !st.hw) st.hw = { gpu: state.hw.gpu, count: state.hw.count, price: state.hw.price, custom: state.hw.custom };
+        renderStages();
+        update();
+      } else if (t.dataset.f === 'hw-gpu') {
+        st.hw.gpu = t.value;
+        const pp = presetPrice(t.value);
+        if (pp !== null) st.hw.price = pp;
+        renderStages();
+        update();
+        const sel = document.getElementById('st' + i + '-gpu');
+        if (sel) sel.focus();
+      }
+    });
+
+    $('stages').addEventListener('click', function (e) {
+      const b = e.target.closest('button[data-act]');
+      if (!b) return;
+      const i = stageIndex(b);
+      if (i < 0) return;
+      const st = state.stages[i];
+      if (b.dataset.act === 'remove' && state.stages.length > 1) {
+        state.stages.splice(i, 1);
+        renderStages();
+        update();
+      } else if (b.dataset.act === 'eff' && b.dataset.v !== st.eff) {
+        const peak = peakFor(st.own && st.hw ? st.hw : state.hw).tflops;
+        if (b.dataset.v === 'obs') {
+          if (isPos(peak) && isPos(st.mfu)) st.obs = parseFloat((peak * st.mfu / 100).toFixed(1));
+        } else if (isPos(peak) && isPos(st.obs)) {
+          st.mfu = parseFloat((st.obs / peak * 100).toFixed(1));
+        }
+        st.eff = b.dataset.v;
+        renderStages();
+        update();
+        const inp = document.getElementById('st' + i + '-eff');
+        if (inp) inp.focus();
+      }
+    });
+
+    // Tooltip for the share bar
+    (function () {
+      const tip = $('tooltip');
+      function show(seg, x, y) {
+        tip.innerHTML = seg.dataset.tip;
+        tip.classList.add('show');
+        const r = tip.getBoundingClientRect();
+        let left = x - r.width / 2;
+        left = Math.max(8, Math.min(left, window.innerWidth - r.width - 8));
+        tip.style.left = left + 'px';
+        tip.style.top = (y - r.height - 12) + 'px';
+      }
+      function hide() { tip.classList.remove('show'); }
+      const bar = $('shareBar');
+      bar.addEventListener('mousemove', function (e) {
+        const seg = e.target.closest('.share-seg');
+        if (seg) show(seg, e.clientX, e.clientY); else hide();
+      });
+      bar.addEventListener('mouseleave', hide);
+      bar.addEventListener('focusin', function (e) {
+        const seg = e.target.closest('.share-seg');
+        if (!seg) return;
+        const r = seg.getBoundingClientRect();
+        show(seg, r.left + r.width / 2, r.top);
+      });
+      bar.addEventListener('focusout', hide);
+      window.addEventListener('scroll', hide, { passive: true });
+    })();
+
+    // Mobile summary bar: visible while editing inputs, hidden once results are on screen
+    (function () {
+      if (!('IntersectionObserver' in window)) return;
+      const bar = $('mobileSummary');
+      let inputsVisible = false;
+      let resultsVisible = false;
+      function sync() { bar.classList.toggle('show', inputsVisible && !resultsVisible); }
+      new IntersectionObserver(function (es) { inputsVisible = es[0].isIntersecting; sync(); }).observe($('calcInputs'));
+      new IntersectionObserver(function (es) { resultsVisible = es[0].isIntersecting; sync(); }, { threshold: 0.15 }).observe($('results'));
+    })();
+
+    // Nav background on scroll (as on the homepage)
+    (function () {
+      const nav = $('nav');
+      let ticking = false;
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+          nav.classList.toggle('scrolled', window.scrollY > 60);
+          ticking = false;
+        });
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+
+    // Mobile nav toggle
+    (function () {
+      const toggle = $('navToggle');
+      const links = $('navLinks');
+      toggle.addEventListener('click', function () {
+        const open = links.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      links.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function () {
+          links.classList.remove('open');
+          toggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+    })();
+
+    // Number the static citations from the Sources list order
+    document.querySelectorAll('sup.cite[data-src]').forEach(function (sup) {
+      const n = srcNumber(sup.dataset.src);
+      if (n) sup.innerHTML = '<a href="#' + esc(sup.dataset.src) + '">[' + n + ']</a>';
+    });
+
+    renderHardwareTable();
+    renderAll();
+  })();
+  </script>
+</body>
+</html>
