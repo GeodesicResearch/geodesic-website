@@ -44,6 +44,7 @@
       --text-muted: #6E4C4B;
       --accent: #154d39;
       --warn: #8a5a12;
+      --error: #b42318;
       --font-display: 'Cormorant', Georgia, serif;
       --font-body: 'Karla', -apple-system, sans-serif;
     }
@@ -176,7 +177,7 @@
 
     /* ========== PAGE HEAD ========== */
     .page-head {
-      padding: 9rem 3rem 2.5rem;
+      padding: 6.25rem 3rem 1.5rem;
     }
 
     .page-head-inner,
@@ -191,16 +192,16 @@
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--accent);
-      margin-bottom: 1.25rem;
+      margin-bottom: 0.7rem;
     }
 
     .page-title {
       font-family: var(--font-display);
-      font-size: clamp(2.6rem, 6vw, 4.6rem);
+      font-size: clamp(2.3rem, 5vw, 3.6rem);
       font-weight: 300;
       line-height: 1.05;
       letter-spacing: -0.02em;
-      margin-bottom: 1.5rem;
+      margin-bottom: 0.8rem;
       opacity: 0;
       transform: translateY(12px);
       animation: fadeUp 0.4s ease-out 0.05s forwards;
@@ -213,10 +214,10 @@
     }
 
     .page-lede {
-      max-width: 700px;
-      font-size: 1.05rem;
+      max-width: 760px;
+      font-size: 1rem;
       color: var(--text-muted);
-      line-height: 1.75;
+      line-height: 1.6;
       opacity: 0;
       transform: translateY(8px);
       animation: fadeUp 0.35s ease-out 0.12s forwards;
@@ -226,9 +227,9 @@
       display: inline-flex;
       align-items: flex-start;
       gap: 0.5rem;
-      margin-top: 1.25rem;
-      padding: 0.5rem 0.85rem;
-      font-size: 0.8rem;
+      margin-top: 0.75rem;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.78rem;
       line-height: 1.5;
       color: var(--text-muted);
       background: rgba(235, 227, 217, 0.4);
@@ -262,32 +263,33 @@
 
     /* ========== SECTIONS ========== */
     .section {
-      padding: 3rem 3rem;
+      padding: 2rem 3rem;
     }
 
     .section-heading {
       font-family: var(--font-display);
-      font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+      font-size: clamp(1.5rem, 2.6vw, 2rem);
       font-weight: 400;
       line-height: 1.2;
-      margin-bottom: 1rem;
+      margin-bottom: 0.6rem;
     }
 
     .section-intro {
-      max-width: 720px;
+      max-width: 760px;
       color: var(--text-muted);
-      margin-bottom: 2rem;
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
     }
 
     /* ========== CALCULATOR LAYOUT ========== */
     .calc {
-      padding-top: 0.5rem;
+      padding-top: 0;
     }
 
     .calc-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-      gap: 2rem;
+      gap: 1.5rem;
       align-items: start;
     }
 
@@ -298,7 +300,7 @@
     }
 
     .panel + .panel {
-      margin-top: 1.25rem;
+      margin-top: 0.9rem;
     }
 
     .panel-head {
@@ -307,12 +309,12 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 0.75rem;
-      padding: 1.4rem 1.5rem 0;
+      padding: 0.95rem 1.25rem 0;
     }
 
     .panel-title {
       font-family: var(--font-display);
-      font-size: 1.45rem;
+      font-size: 1.3rem;
       font-weight: 500;
       line-height: 1.2;
     }
@@ -325,17 +327,17 @@
       text-transform: uppercase;
       color: var(--accent);
       display: block;
-      margin-bottom: 0.2rem;
+      margin-bottom: 0.1rem;
     }
 
     .panel-body {
-      padding: 1.1rem 1.5rem 1.5rem;
+      padding: 0.7rem 1.25rem 1.1rem;
     }
 
     .fields {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1.1rem 1rem;
+      gap: 0.7rem 0.9rem;
     }
 
     .fields--single {
@@ -345,7 +347,7 @@
     .field {
       display: flex;
       flex-direction: column;
-      gap: 0.35rem;
+      gap: 0.25rem;
       min-width: 0;
     }
 
@@ -358,11 +360,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem;
-      min-height: 1.9rem;
-    }
-
-    .stage .field-label-row {
-      min-height: 1.85rem;
+      min-height: 1.65rem;
     }
 
     .field label,
@@ -388,7 +386,18 @@
     }
 
     .input-wrap.invalid {
-      border-color: #b4532a;
+      border-color: var(--error);
+      background: #fdf1f0;
+      box-shadow: inset 0 0 0 1px var(--error);
+    }
+
+    .input-wrap.invalid:focus-within {
+      border-color: var(--error);
+      box-shadow: inset 0 0 0 1px var(--error), 0 0 0 3px rgba(180, 35, 24, 0.15);
+    }
+
+    .input-wrap.invalid .affix {
+      color: var(--error);
     }
 
     .input-wrap input,
@@ -402,7 +411,7 @@
       font-size: 1rem;
       font-weight: 500;
       color: var(--text);
-      padding: 0.62rem 0.75rem;
+      padding: 0.48rem 0.7rem;
       font-variant-numeric: tabular-nums;
     }
 
@@ -439,10 +448,14 @@
     }
 
     .hint {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
-      line-height: 1.5;
+      line-height: 1.4;
       min-height: 1.15em;
+    }
+
+    .hint:empty {
+      display: none;
     }
 
     .hint strong {
@@ -453,6 +466,11 @@
     .hint .warn,
     .warn-text {
       color: var(--warn);
+    }
+
+    .hint .err {
+      color: var(--error);
+      font-weight: 600;
     }
 
     .link-btn {
@@ -486,7 +504,7 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--text-muted);
-      padding: 0.42rem 0.75rem;
+      padding: 0.32rem 0.65rem;
       border-radius: 1px;
       cursor: pointer;
       transition: background 0.12s ease, color 0.12s ease;
@@ -507,15 +525,27 @@
 
     .seg--sm button {
       font-size: 0.66rem;
-      padding: 0.3rem 0.55rem;
+      padding: 0.24rem 0.5rem;
+    }
+
+    /* Full-width segmented control, the same height as a text input */
+    .seg--fill {
+      display: flex;
+      width: 100%;
+    }
+
+    .seg--fill button {
+      flex: 1;
+      padding-top: 0.6rem;
+      padding-bottom: 0.6rem;
     }
 
     /* Stages */
     .stage-intro {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
-      line-height: 1.6;
-      margin-bottom: 1rem;
+      line-height: 1.5;
+      margin-bottom: 0.65rem;
     }
 
     .stage-sum {
@@ -523,8 +553,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
-      margin-top: 0.75rem;
-      padding: 0.85rem 1.1rem;
+      margin-top: 0.6rem;
+      padding: 0.6rem 0.95rem;
       background: rgba(235, 227, 217, 0.35);
       border: 1px solid var(--bg-warm);
       border-top: 2px solid var(--text);
@@ -562,7 +592,7 @@
 
     .stage-sum-value {
       font-family: var(--font-display);
-      font-size: 1.7rem;
+      font-size: 1.5rem;
       font-weight: 600;
       line-height: 1.1;
       text-align: right;
@@ -583,19 +613,19 @@
       border: 1px solid var(--bg-warm);
       border-left: 3px solid var(--stage-color);
       border-radius: 2px;
-      padding: 0.9rem 1.1rem 1rem;
+      padding: 0.6rem 0.95rem 0.75rem;
       background: #fff;
     }
 
     .stage + .stage {
-      margin-top: 0.75rem;
+      margin-top: 0.6rem;
     }
 
     .stage-head {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.6rem;
+      gap: 0.25rem 0.5rem;
+      margin-bottom: 0.3rem;
     }
 
     .stage-num {
@@ -607,10 +637,10 @@
     }
 
     .stage-name {
-      flex: 1;
+      flex: 1 1 7rem;
       min-width: 0;
       font-family: var(--font-display);
-      font-size: 1.3rem;
+      font-size: 1.2rem;
       font-weight: 600;
       color: var(--text);
       background: transparent;
@@ -634,8 +664,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 2rem;
-      height: 2rem;
+      width: 1.8rem;
+      height: 1.8rem;
       border: 1px solid transparent;
       border-radius: 2px;
       background: none;
@@ -663,8 +693,8 @@
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      margin-top: 0.8rem;
-      font-size: 0.8rem;
+      margin-top: 0.5rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
       cursor: pointer;
     }
@@ -676,21 +706,27 @@
     }
 
     .stage-hw {
-      margin-top: 0.7rem;
-      padding: 0.9rem;
+      margin-top: 0.5rem;
+      padding: 0.7rem 0.8rem;
       background: rgba(235, 227, 217, 0.3);
       border-radius: 2px;
     }
 
+    /* Per-stage result, shown in the stage header */
     .stage-result {
-      margin-top: 0.85rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--bg-warm);
-      font-size: 0.85rem;
+      flex: none;
+      font-size: 0.8rem;
       color: var(--text-muted);
       display: flex;
       flex-wrap: wrap;
-      gap: 0.2rem 1.25rem;
+      justify-content: flex-end;
+      gap: 0.1rem 0.85rem;
+      white-space: nowrap;
+    }
+
+    .stage-result .pending {
+      white-space: normal;
+      font-style: italic;
     }
 
     .stage-result strong {
@@ -712,7 +748,7 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--accent);
-      padding: 0.62rem 1rem;
+      padding: 0.5rem 0.9rem;
       border-radius: 2px;
       cursor: pointer;
       transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
@@ -736,17 +772,17 @@
 
     .btn-add {
       width: 100%;
-      margin-top: 0.75rem;
+      margin-top: 0.6rem;
       border-style: dashed;
-      padding: 0.8rem 1rem;
+      padding: 0.55rem 1rem;
     }
 
     .examples {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem;
-      margin-top: 1.1rem;
+      gap: 0.4rem;
+      margin-top: 0.75rem;
       font-size: 0.8rem;
       color: var(--text-muted);
     }
@@ -756,7 +792,7 @@
       font-size: 0.78rem;
       font-weight: 600;
       line-height: 1;
-      padding: 0.42rem 0.75rem;
+      padding: 0.36rem 0.7rem;
       border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
       border-radius: 999px;
       color: var(--accent);
@@ -787,7 +823,7 @@
     }
 
     .result-hero {
-      padding: 1.5rem 1.5rem 1.25rem;
+      padding: 1rem 1.25rem 0.85rem;
     }
 
     .result-label {
@@ -796,12 +832,12 @@
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--accent);
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.35rem;
     }
 
     .result-big {
       font-family: var(--font-display);
-      font-size: clamp(2.6rem, 5vw, 3.6rem);
+      font-size: clamp(2.3rem, 4.5vw, 3.1rem);
       font-weight: 500;
       line-height: 1;
       letter-spacing: -0.01em;
@@ -819,8 +855,8 @@
     }
 
     .result-sub {
-      margin-top: 0.55rem;
-      font-size: 0.85rem;
+      margin-top: 0.35rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
     }
 
@@ -831,7 +867,7 @@
     }
 
     .stat {
-      padding: 1rem 1.5rem;
+      padding: 0.65rem 1.25rem;
       border-bottom: 1px solid var(--bg-warm);
       min-width: 0;
     }
@@ -850,10 +886,10 @@
 
     .stat-value {
       font-family: var(--font-display);
-      font-size: 1.55rem;
+      font-size: 1.4rem;
       font-weight: 600;
-      line-height: 1.25;
-      margin-top: 0.2rem;
+      line-height: 1.2;
+      margin-top: 0.1rem;
       font-variant-numeric: lining-nums tabular-nums;
       overflow-wrap: anywhere;
     }
@@ -865,7 +901,7 @@
     }
 
     .share {
-      padding: 1.1rem 1.5rem 1.25rem;
+      padding: 0.8rem 1.25rem 0.9rem;
     }
 
     .share-title {
@@ -874,11 +910,11 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--text-muted);
-      margin-bottom: 0.6rem;
+      margin-bottom: 0.3rem;
     }
 
     .share-chart + .share-chart {
-      margin-top: 1rem;
+      margin-top: 0.6rem;
     }
 
     .share-bar {
@@ -904,7 +940,7 @@
       line-height: 1.2;
       color: var(--text);
       white-space: nowrap;
-      margin-bottom: 0.3rem;
+      margin-bottom: 0.2rem;
       font-variant-numeric: tabular-nums;
     }
 
@@ -914,7 +950,7 @@
 
     .share-seg {
       width: 100%;
-      height: 14px;
+      height: 12px;
       background: var(--seg);
     }
 
@@ -931,10 +967,10 @@
     .share-legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.35rem 1rem;
-      margin-top: 0.7rem;
+      gap: 0.3rem 1rem;
+      margin-top: 0.55rem;
       list-style: none;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text);
     }
 
@@ -983,7 +1019,7 @@
     }
 
     .warnings:not(:empty) {
-      padding: 0.9rem 1.5rem;
+      padding: 0.65rem 1.25rem;
       border-top: 1px solid var(--bg-warm);
     }
 
@@ -1009,7 +1045,7 @@
     .result-actions {
       display: flex;
       gap: 0.6rem;
-      padding: 1rem 1.5rem 1.25rem;
+      padding: 0.75rem 1.25rem 0.85rem;
       border-top: 1px solid var(--bg-warm);
     }
 
@@ -1018,22 +1054,22 @@
     }
 
     .assumption {
-      margin-top: 0.9rem;
-      font-size: 0.78rem;
+      margin-top: 0.6rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
-      line-height: 1.6;
+      line-height: 1.5;
     }
 
     /* ========== BREAKDOWN TABLE ========== */
     .breakdown {
-      margin-top: 2rem;
+      margin-top: 1.5rem;
     }
 
     .breakdown-title {
       font-family: var(--font-display);
-      font-size: 1.45rem;
+      font-size: 1.3rem;
       font-weight: 500;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.4rem;
     }
 
     .table-scroll {
@@ -1055,13 +1091,13 @@
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--text-muted);
-      padding: 0.6rem 0.75rem;
+      padding: 0.45rem 0.65rem;
       border-bottom: 1px solid var(--line);
       white-space: nowrap;
     }
 
     table.data td {
-      padding: 0.75rem;
+      padding: 0.45rem 0.65rem;
       border-bottom: 1px solid var(--bg-warm);
       vertical-align: top;
     }
@@ -1100,14 +1136,14 @@
     /* ========== CONCEPTS ========== */
     .concepts {
       border-top: 1px solid var(--bg-warm);
-      margin-top: 2rem;
+      margin-top: 1rem;
     }
 
     .concept {
       display: grid;
-      grid-template-columns: 4.5rem minmax(0, 1fr);
-      gap: 1.5rem;
-      padding: 2rem 0;
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+      gap: 1.25rem;
+      padding: 1.25rem 0;
       border-top: 1px solid var(--bg-warm);
     }
 
@@ -1117,7 +1153,7 @@
 
     .concept-num {
       font-family: var(--font-display);
-      font-size: 2.4rem;
+      font-size: 2rem;
       font-weight: 300;
       line-height: 1;
       color: rgba(21, 77, 57, 0.35);
@@ -1125,24 +1161,24 @@
 
     .concept h3 {
       font-family: var(--font-display);
-      font-size: 1.6rem;
+      font-size: 1.4rem;
       font-weight: 500;
       line-height: 1.25;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.45rem;
     }
 
     .concept p,
     .concept li {
       color: var(--text-muted);
-      max-width: 760px;
-      font-size: 0.97rem;
-      line-height: 1.8;
+      max-width: 800px;
+      font-size: 0.94rem;
+      line-height: 1.65;
     }
 
     .concept p + p,
     .concept p + ul,
     .concept ul + p {
-      margin-top: 0.9rem;
+      margin-top: 0.6rem;
     }
 
     .concept ul {
@@ -1150,7 +1186,7 @@
     }
 
     .concept li + li {
-      margin-top: 0.35rem;
+      margin-top: 0.25rem;
     }
 
     .concept strong {
@@ -1165,9 +1201,9 @@
       color: var(--text);
       background: rgba(235, 227, 217, 0.4);
       border-left: 2px solid var(--accent);
-      padding: 0.8rem 1.25rem;
-      margin: 1rem 0;
-      max-width: 760px;
+      padding: 0.55rem 1.1rem;
+      margin: 0.6rem 0;
+      max-width: 800px;
       overflow-x: auto;
       white-space: nowrap;
     }
@@ -1196,7 +1232,7 @@
       font-size: 1.15rem;
       font-weight: 600;
       color: var(--accent);
-      padding-top: 1.25rem;
+      padding-top: 0.85rem;
       border-bottom: 1px solid var(--line);
     }
 
@@ -1207,11 +1243,11 @@
     }
 
     .table-note {
-      margin-top: 1rem;
-      font-size: 0.82rem;
+      margin-top: 0.7rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
-      max-width: 820px;
-      line-height: 1.7;
+      max-width: 860px;
+      line-height: 1.55;
     }
 
     /* ========== SOURCES ========== */
@@ -1221,15 +1257,15 @@
     }
 
     .sources li {
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       color: var(--text-muted);
-      line-height: 1.65;
+      line-height: 1.5;
       padding-left: 0.3rem;
       scroll-margin-top: 6rem;
     }
 
     .sources li + li {
-      margin-top: 0.45rem;
+      margin-top: 0.25rem;
     }
 
     .sources li:target {
@@ -1248,9 +1284,9 @@
     /* ========== FOOTER (matches the homepage) ========== */
     footer {
       background: var(--bg);
-      padding: 4rem 3rem 3rem;
+      padding: 2.5rem 3rem 2rem;
       border-top: 1px solid var(--bg-warm);
-      margin-top: 2rem;
+      margin-top: 1rem;
     }
 
     .footer-inner {
@@ -1262,7 +1298,7 @@
       display: flex;
       justify-content: space-between;
       align-items: start;
-      padding-bottom: 3rem;
+      padding-bottom: 1.75rem;
       border-bottom: 1px solid var(--bg-warm);
     }
 
@@ -1315,8 +1351,8 @@
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 0.75rem;
-      padding-top: 2rem;
+      gap: 0.5rem;
+      padding-top: 1.25rem;
       font-size: 0.78rem;
       color: var(--text-muted);
     }
@@ -1416,56 +1452,64 @@
       }
 
       .page-head {
-        padding: 7rem 1.5rem 1.5rem;
+        padding: 5rem 1rem 1rem;
       }
 
       .section {
-        padding: 2rem 1.5rem;
+        padding: 1.25rem 1rem;
       }
 
       .panel-head {
-        padding: 1.2rem 1.1rem 0;
+        padding: 0.8rem 0.9rem 0;
       }
 
       .panel-body {
-        padding: 1rem 1.1rem 1.25rem;
+        padding: 0.6rem 0.9rem 0.9rem;
+      }
+
+      .stage {
+        padding: 0.55rem 0.75rem 0.65rem;
       }
 
       .result-hero,
       .share,
       .stat {
-        padding-left: 1.1rem;
-        padding-right: 1.1rem;
+        padding-left: 0.9rem;
+        padding-right: 0.9rem;
       }
 
       .warnings:not(:empty),
       .result-actions {
-        padding-left: 1.1rem;
-        padding-right: 1.1rem;
+        padding-left: 0.9rem;
+        padding-right: 0.9rem;
       }
 
       .concept {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 0.5rem;
-        padding: 1.6rem 0;
+        grid-template-columns: 2.25rem minmax(0, 1fr);
+        gap: 0.6rem;
+        padding: 1rem 0;
       }
 
       .concept-num {
-        font-size: 1.8rem;
+        font-size: 1.5rem;
+      }
+
+      .concept h3 {
+        font-size: 1.25rem;
       }
 
       .formula {
-        font-size: 1.25rem;
-        padding: 0.7rem 1rem;
+        font-size: 1.15rem;
+        padding: 0.5rem 0.85rem;
       }
 
       footer {
-        padding: 3rem 1.5rem 6rem;
+        padding: 2rem 1rem 5.5rem;
       }
 
       .footer-top {
         flex-direction: column;
-        gap: 2rem;
+        gap: 1.25rem;
       }
 
       /* Breakdown table becomes stacked cards */
@@ -1548,6 +1592,18 @@
 
       .stage-sum-value {
         text-align: left;
+      }
+
+      /* Stage result wraps under the stage name */
+      .stage-head {
+        flex-wrap: wrap;
+      }
+
+      .stage-result {
+        order: 3;
+        flex-basis: 100%;
+        justify-content: flex-start;
+        padding-left: 1.9rem;
       }
 
       .result-stats {
@@ -1642,14 +1698,29 @@
               <h2 class="panel-title"><small>Step 1</small>Model</h2>
             </div>
             <div class="panel-body">
-              <div class="fields fields--single">
+              <div class="fields">
+                <div class="field field--wide">
+                  <label for="modelSelect">Model preset</label>
+                  <div class="input-wrap">
+                    <select id="modelSelect" aria-describedby="modelHint"></select>
+                  </div>
+                  <p class="hint" id="modelHint"></p>
+                </div>
                 <div class="field">
-                  <label for="params">Parameters (active parameters for MoE)</label>
+                  <label for="params">Parameters (active for MoE)</label>
                   <div class="input-wrap" id="paramsWrap">
-                    <input id="params" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 8B">
+                    <input id="params" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 8B" aria-describedby="paramsHint">
                     <span class="affix">params</span>
                   </div>
                   <p class="hint" id="paramsHint"></p>
+                </div>
+                <div class="field">
+                  <span class="label" id="recomputeLabel">Activation recomputation</span>
+                  <div class="seg seg--fill" role="group" aria-labelledby="recomputeLabel" aria-describedby="recomputeHint" id="recomputeSeg">
+                    <button type="button" data-v="off">Off · 6ND</button>
+                    <button type="button" data-v="full">Full · 8ND</button>
+                  </div>
+                  <p class="hint" id="recomputeHint"></p>
                 </div>
               </div>
             </div>
@@ -1661,44 +1732,42 @@
             </div>
             <div class="panel-body">
               <div class="fields">
-                <div class="field field--wide">
+                <div class="field">
                   <label for="gpuSelect">GPU type</label>
                   <div class="input-wrap">
                     <select id="gpuSelect"></select>
                   </div>
                 </div>
-                <div class="field field--wide" id="customPeakField" hidden>
-                  <label for="customPeak">Peak dense throughput per GPU</label>
-                  <div class="input-wrap">
-                    <input id="customPeak" type="number" min="0" step="any" inputmode="decimal">
-                    <span class="affix">TFLOP/s</span>
-                  </div>
-                  <p class="hint">The datasheet peak for the precision selected below, without sparsity. To skip peak and MFU entirely, switch a stage's efficiency to <strong>Observed</strong>.</p>
-                </div>
-                <div class="field field--wide">
-                  <div class="field-label-row">
-                    <span class="label" id="precisionLabel">Matmul precision</span>
-                    <div class="seg" role="group" aria-labelledby="precisionLabel" id="precisionSeg">
-                      <button type="button" data-v="bf16">BF16</button>
-                      <button type="button" data-v="fp8">FP8</button>
-                      <button type="button" data-v="fp4">FP4</button>
-                    </div>
-                  </div>
-                  <p class="hint" id="peakHint"></p>
-                </div>
                 <div class="field">
                   <label for="gpuCount">Number of GPUs</label>
                   <div class="input-wrap">
-                    <input id="gpuCount" type="number" min="1" step="1" inputmode="numeric">
+                    <input id="gpuCount" type="number" min="1" step="1" inputmode="numeric" aria-describedby="countHint">
                     <span class="affix">GPUs</span>
                   </div>
                   <p class="hint" id="countHint"></p>
+                </div>
+                <div class="field field--wide" id="customPeakField" hidden>
+                  <label for="customPeak">Peak dense throughput per GPU</label>
+                  <div class="input-wrap">
+                    <input id="customPeak" type="number" min="0" step="any" inputmode="decimal" aria-describedby="customPeakHint">
+                    <span class="affix">TFLOP/s</span>
+                  </div>
+                  <p class="hint" id="customPeakHint"></p>
+                </div>
+                <div class="field">
+                  <span class="label" id="precisionLabel">Matmul precision</span>
+                  <div class="seg seg--fill" role="group" aria-labelledby="precisionLabel" aria-describedby="peakHint" id="precisionSeg">
+                    <button type="button" data-v="bf16">BF16</button>
+                    <button type="button" data-v="fp8">FP8</button>
+                    <button type="button" data-v="fp4">FP4</button>
+                  </div>
+                  <p class="hint" id="peakHint"></p>
                 </div>
                 <div class="field">
                   <label for="price">Cost per GPU-hour</label>
                   <div class="input-wrap">
                     <span class="affix affix--pre">$</span>
-                    <input id="price" type="number" min="0" step="any" inputmode="decimal" placeholder="optional">
+                    <input id="price" type="number" min="0" step="any" inputmode="decimal" placeholder="optional" aria-describedby="priceHint">
                     <span class="affix">/ GPU-hr</span>
                   </div>
                   <p class="hint" id="priceHint"></p>
@@ -1712,7 +1781,7 @@
               <h2 class="panel-title"><small>Step 3</small>Training stages</h2>
             </div>
             <div class="panel-body">
-              <p class="stage-intro">Each stage trains on its own tokens. The stages run one after another, and their tokens, compute, GPU-hours and cost add up to the run's total.</p>
+              <p class="stage-intro">Stages run one after another. Their tokens, compute, GPU-hours and cost add up to the run's total.</p>
               <div id="stages"></div>
               <div class="stage-sum" id="stageSum" aria-live="polite">
                 <div>
@@ -1758,7 +1827,7 @@
               <div class="stat">
                 <p class="stat-label">Compute</p>
                 <p class="stat-value" id="resFlops">—</p>
-                <p class="stat-sub">FLOPs (6·N·D)</p>
+                <p class="stat-sub" id="resFlopsSub">FLOPs (6·N·D)</p>
               </div>
               <div class="stat">
                 <p class="stat-label">Tokens / parameter</p>
@@ -1804,7 +1873,7 @@
                 <th scope="col" class="num">Tokens</th>
                 <th scope="col" class="num">Compute</th>
                 <th scope="col">Hardware</th>
-                <th scope="col" class="num">MFU</th>
+                <th scope="col" class="num" id="thUtil">MFU</th>
                 <th scope="col" class="num">TFLOP/s / GPU</th>
                 <th scope="col" class="num">Tokens/s / GPU</th>
                 <th scope="col" class="num">GPU-hours</th>
@@ -1842,7 +1911,7 @@
         <div>
           <h3>Parameters (N), and why MoE models use active parameters</h3>
           <p>N is the number of parameters each token passes through. In a dense model that is every weight. The input embedding is a table lookup rather than a matrix multiply, so it is usually left out; it changes N by only a few percent for large models but can matter a lot for small ones<sup class="cite"><a href="#src-kaplan">[1]</a></sup>.</p>
-          <p>In a <strong>mixture-of-experts</strong> model, each token is routed to only a few experts, so compute scales with the <strong>active</strong> parameter count, not the total. DeepSeek-V3, for example, has 671B parameters but activates 37B per token<sup class="cite"><a href="#src-deepseek">[9]</a></sup>. Magic's pretraining comparisons count N the same way, as activated parameters excluding the embeddings<sup class="cite"><a href="#src-magic">[3]</a></sup>. Total parameters still decide memory, and the all-to-all communication of expert routing usually lowers MFU relative to a dense model with the same active size.</p>
+          <p>In a <strong>mixture-of-experts</strong> model, each token is routed to only a few experts, so compute scales with the <strong>active</strong> parameter count, not the total. DeepSeek-V3, for example, has 671B parameters but activates 37B per token<sup class="cite"><a href="#src-deepseek">[9]</a></sup>. Magic's pretraining comparisons count N the same way, as activated parameters excluding the embeddings<sup class="cite"><a href="#src-magic">[3]</a></sup>. The model presets follow each report: the Nemotron 3 presets use NVIDIA's active counts excluding embeddings, and the dense Olmo 3 presets count all weights. Total parameters still decide memory, and the all-to-all communication of expert routing usually lowers MFU relative to a dense model with the same active size.</p>
         </div>
       </article>
 
@@ -1874,10 +1943,12 @@
       <article class="concept" id="concept-mfu">
         <div class="concept-num">05</div>
         <div>
-          <h3>Model FLOPs utilisation (MFU)</h3>
+          <h3>Utilisation: MFU, HFU and activation recomputation</h3>
           <p>MFU is the fraction of the hardware's peak that goes into the model's own FLOPs. It was introduced with PaLM<sup class="cite"><a href="#src-palm">[5]</a></sup>:</p>
           <div class="formula">MFU = (6 · <var>N</var> · tokens per second) ÷ (GPUs × peak FLOP/s per GPU)</div>
-          <p>It absorbs everything that makes real training slower than the datasheet: memory-bound operations, communication that isn't overlapped with compute, pipeline bubbles, data loading and imperfect kernels. <strong>Hardware FLOPs utilisation (HFU)</strong> also counts FLOPs spent recomputing activations, so HFU ≥ MFU. Use MFU here, because recomputation doesn't advance training.</p>
+          <p>It absorbs everything that makes real training slower than the datasheet: memory-bound operations, communication that isn't overlapped with compute, pipeline bubbles, data loading and imperfect kernels.</p>
+          <p><strong>Activation recomputation</strong> (also called gradient checkpointing or rematerialisation) saves memory by discarding activations in the forward pass and recomputing them during the backward pass. With full recomputation the forward pass effectively runs twice, so the hardware does about <strong>8N</strong> FLOPs per token instead of 6N<sup class="cite" data-src="src-megatron"></sup>. <strong>Hardware FLOPs utilisation (HFU)</strong> counts those extra FLOPs; MFU doesn't. PaLM 540B, which recomputed activations, reported 46.2% MFU and 57.8% HFU<sup class="cite"><a href="#src-palm">[5]</a></sup>.</p>
+          <p>Match the coefficient to your efficiency figure. If it is an MFU, leave <strong>Activation recomputation</strong> off: MFU is defined on 6N whether or not you recompute, and a run that recomputes simply reports a lower MFU. Using 8 with an MFU would count the recomputation twice. Turn it on when your figure is an HFU, or a profiler's hardware TFLOP/s from a run with full recomputation; the calculator then uses 8·N·D. Selective recomputation, which recomputes only the cheap attention internals, adds just 2–7% to step time against 30–40% for full recomputation<sup class="cite" data-src="src-korthikanti"></sup>, so 6 is the better fit for it.</p>
           <p>Reported values for large, well-tuned runs include 46.2% for PaLM 540B on TPU v4<sup class="cite"><a href="#src-palm">[5]</a></sup>, 38–43% for Llama 3 405B in BF16 on 8,192–16,384 H100s<sup class="cite"><a href="#src-llama3">[6]</a></sup>, and 55.2% for a 175B model on 12,288 GPUs in MegaScale<sup class="cite"><a href="#src-megascale">[8]</a></sup>. The calculator defaults to <strong>30%</strong>. 30–40% is a reasonable expectation for a mature dense setup. Small models, MoEs, long context, SFT and less-tuned codebases often land at 20% or below.</p>
         </div>
       </article>
@@ -1886,7 +1957,7 @@
         <div class="concept-num">06</div>
         <div>
           <h3>Observed throughput instead of MFU</h3>
-          <p>If you have already benchmarked your setup, switch a stage's efficiency to <strong>Observed</strong> and enter the achieved TFLOP/s per GPU from your training logs. You can also compute it from measured token throughput: 6·N × tokens per second per GPU. The calculator then reports the implied MFU against the selected GPU's peak. For unlisted hardware, choose <strong>Custom</strong> as the GPU type and enter its peak.</p>
+          <p>If you have already benchmarked your setup, switch a stage's efficiency to <strong>Observed</strong> and enter the achieved TFLOP/s per GPU from your training logs. You can also compute it from measured token throughput: 6·N × tokens per second per GPU, or 8·N with full recomputation. The calculator then reports the implied MFU (or HFU) against the selected GPU's peak. For unlisted hardware, choose <strong>Custom</strong> as the GPU type and enter its peak.</p>
           <p>As a reference point, EleutherAI suggests a well-configured A100 run should reach about 120 TFLOP/s per GPU, roughly 38% of the BF16 peak, and that much below 115 points to a configuration problem<sup class="cite"><a href="#src-eleuther">[2]</a></sup>.</p>
         </div>
       </article>
@@ -1915,8 +1986,8 @@
         <div class="concept-num">09</div>
         <div>
           <h3>Sanity check against published runs</h3>
-          <p><strong>DeepSeek-V3</strong> (37B active parameters, 14.8T tokens) reports 2.664M H800 GPU-hours for pretraining<sup class="cite"><a href="#src-deepseek">[9]</a></sup>. Here 6·N·D gives 3.3 × 10<sup>24</sup> FLOPs, an achieved throughput of about 343 TFLOP/s per GPU. That is about 35% of the H800's dense BF16 peak, or about 17% of its FP8 peak, the precision it actually trained in.</p>
-          <p><strong>Llama 3.1 405B</strong> (15.6T tokens, 3.8 × 10<sup>25</sup> FLOPs) reports 30.84M H100 GPU-hours<sup class="cite"><a href="#src-llama31card">[7]</a></sup>, about 341 TFLOP/s per GPU or 34.5% MFU. That is below the 38–43% steady-state MFU in the Llama 3 paper<sup class="cite"><a href="#src-llama3">[6]</a></sup>, a reminder that reported GPU-hour totals include more than steady-state training. Both examples load into the calculator from the example buttons above.</p>
+          <p><strong>DeepSeek-V3</strong> (37B active parameters, 14.8T tokens) reports 2.664M H800 GPU-hours for pretraining<sup class="cite"><a href="#src-deepseek">[9]</a></sup>. Here 6·N·D gives 3.3e24 FLOPs, an achieved throughput of about 343 TFLOP/s per GPU. That is about 35% of the H800's dense BF16 peak, or about 17% of its FP8 peak, the precision it actually trained in.</p>
+          <p><strong>Llama 3.1 405B</strong> (15.6T tokens, 3.8e25 FLOPs) reports 30.84M H100 GPU-hours<sup class="cite"><a href="#src-llama31card">[7]</a></sup>, about 341 TFLOP/s per GPU or 34.5% MFU. That is below the 38–43% steady-state MFU in the Llama 3 paper<sup class="cite"><a href="#src-llama3">[6]</a></sup>, a reminder that reported GPU-hour totals include more than steady-state training. Both examples load into the calculator from the example buttons above.</p>
         </div>
       </article>
 
@@ -1976,6 +2047,14 @@
         <li id="src-llama31card">Meta (2024). <a href="https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md" target="_blank" rel="noopener">Llama 3.1 model card</a>. Training GPU-hours per model.</li>
         <li id="src-megascale">Jiang et al. (2024). <a href="https://www.alphaxiv.org/abs/2402.15627" target="_blank" rel="noopener">MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs</a>.</li>
         <li id="src-deepseek">DeepSeek-AI (2024). <a href="https://www.alphaxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-V3 Technical Report</a>.</li>
+        <li id="src-megatron">Narayanan et al. (2021). <a href="https://www.alphaxiv.org/abs/2104.04473" target="_blank" rel="noopener">Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM</a>. Counts four forward passes' worth of FLOPs per layer with activation recomputation, giving training time ≈ 8·T·P ÷ (n·X).</li>
+        <li id="src-korthikanti">Korthikanti et al. (2022). <a href="https://www.alphaxiv.org/abs/2205.05198" target="_blank" rel="noopener">Reducing Activation Recomputation in Large Transformer Models</a>. Full recomputation costs 30–40% extra time; selective recomputation 2–7%. Defines MFU and HFU following PaLM.</li>
+        <!-- model-preset-sources:start -->
+        <li id="src-geodesic-filter">O'Brien, Kitts, Tice and Westover (Geodesic Research and Redwood Research, 5 Oct 2026). <a href="https://www.lesswrong.com/posts/HwdXDoCH7KXdKsz7k/research-note-filtering-subversion-relevant-information-from" target="_blank" rel="noopener">Research Note: Filtering Subversion-Relevant Information From Pretraining Data Is Feasible</a>. LessWrong. Models and data: <a href="https://huggingface.co/collections/geodesic-research/control-pretraining" target="_blank" rel="noopener">Hugging Face collection</a>.</li>
+        <li id="src-nemotron3-nano">NVIDIA (2025). <a href="https://www.alphaxiv.org/abs/2512.20848" target="_blank" rel="noopener">Nemotron 3 Nano: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Model for Agentic Reasoning</a>. Parameters §2.1, pretraining §2.3–2.4, long context §2.5, SFT §3.1.6.</li>
+        <li id="src-nemotron3-super">NVIDIA (2026). <a href="https://www.alphaxiv.org/abs/2604.12374" target="_blank" rel="noopener">Nemotron 3 Super: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Model for Agentic Reasoning</a>. Parameters §2.1, long context §2.6, SFT Fig. 12.</li>
+        <li id="src-nemotron3-ultra">NVIDIA (2026). <a href="https://www.alphaxiv.org/abs/2606.15007" target="_blank" rel="noopener">Nemotron 3 Ultra: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Model for Agentic Reasoning</a>. Parameters §2.1, long context §2.5, SFT §3.1, divergences §2.7.</li>
+        <li id="src-olmo3">Olmo Team, Ai2 (2025). <a href="https://www.alphaxiv.org/abs/2512.13961" target="_blank" rel="noopener">Olmo 3</a>. Stage tokens Table 35, SFT tokens Table 47, throughput §3.2, costs §2.4.</li>
         <!-- hardware-sources:start -->
         <li id="src-nv-a100">NVIDIA. <a href="https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf" target="_blank" rel="noopener">A100 Tensor Core GPU datasheet</a>.</li>
         <li id="src-nv-a40">NVIDIA. <a href="https://images.nvidia.com/content/Solutions/data-center/a40/nvidia-a40-datasheet.pdf" target="_blank" rel="noopener">A40 datasheet</a>.</li>
@@ -2149,7 +2228,7 @@
 
     // 8e9 -> "8B", 1.6e12 -> "1.6T"
     function fmtQty(n) {
-      if (!isFinite(n)) return '—';
+      if (!isNum(n)) return '—';
       const units = [[1e15, 'Q'], [1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
       for (let i = 0; i < units.length; i++) {
         if (Math.abs(n) >= units[i][0]) return trimNum(n / units[i][0], 4) + units[i][1];
@@ -2158,7 +2237,7 @@
     }
 
     function fmtQtyWords(n) {
-      if (!isFinite(n)) return '—';
+      if (!isNum(n)) return '—';
       const units = [[1e15, 'quadrillion'], [1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million'], [1e3, 'thousand']];
       for (let i = 0; i < units.length; i++) {
         if (Math.abs(n) >= units[i][0]) return trimNum(n / units[i][0], 4) + ' ' + units[i][1];
@@ -2166,14 +2245,18 @@
       return trimNum(n, 4);
     }
 
-    // 9.6e22 -> "9.60 × 10<sup>22</sup>"
+    // 9.6e22 -> "9.60e22"
     function fmtSci(n, digits) {
       if (!isPos(n)) return '—';
       let e = Math.floor(Math.log10(n));
       let m = n / Math.pow(10, e);
       let ms = m.toFixed(digits == null ? 2 : digits);
       if (parseFloat(ms) >= 10) { e += 1; ms = (m / 10).toFixed(digits == null ? 2 : digits); }
-      return ms + ' × 10<sup>' + e + '</sup>';
+      return ms + 'e' + e;
+    }
+
+    function hasOwn(obj, key) {
+      return typeof key === 'string' && Object.prototype.hasOwnProperty.call(obj, key);
     }
 
     function fmtInt(n) {
@@ -2181,14 +2264,14 @@
     }
 
     function fmtHours(n) {
-      if (!isFinite(n)) return '—';
+      if (!isNum(n)) return '—';
       if (n < 10) return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
       if (n < 100) return n.toLocaleString('en-US', { maximumFractionDigits: 1 });
       return fmtInt(n);
     }
 
     function fmtMoney(n) {
-      if (!isFinite(n)) return '—';
+      if (!isNum(n)) return '—';
       if (n >= 1e9) return '$' + trimNum(n / 1e9, 3) + 'B';
       if (n >= 1e6) return '$' + trimNum(n / 1e6, 3) + 'M';
       if (n >= 100) return '$' + fmtInt(n);
@@ -2206,12 +2289,12 @@
     }
 
     function fmtTflops(n) {
-      if (!isFinite(n)) return '—';
+      if (!isNum(n)) return '—';
       return n >= 100 ? fmtInt(n) : trimNum(n, 3);
     }
 
     function fmtPct(x, d) {
-      if (!isFinite(x)) return '—';
+      if (!isNum(x)) return '—';
       return (x * 100).toFixed(d == null ? 1 : d).replace(/\.0$/, '') + '%';
     }
 
@@ -2261,7 +2344,7 @@
     const EXAMPLES = {
       staged: function () {
         return {
-          params: '8B', precision: 'bf16',
+          params: '8B', precision: 'bf16', recompute: false,
           hw: makeHw(DEFAULT_GPU, 256),
           stages: [
             makeStage('Pretraining', '800B', 40),
@@ -2273,7 +2356,7 @@
       deepseek: function () {
         // DeepSeek-V3: 37B active, 14.8T tokens, 2,048 H800s; the report assumes $2/GPU-hour.
         return {
-          params: '37B', precision: 'bf16',
+          params: '37B', precision: 'bf16', recompute: false,
           hw: makeHw('h800', 2048, 2),
           stages: [makeStage('Pretraining', '14.8T', 34.6)]
         };
@@ -2281,12 +2364,63 @@
       llama: function () {
         // Llama 3.1 405B: 15.6T tokens on up to 16,384 H100s.
         return {
-          params: '405B', precision: 'bf16',
+          params: '405B', precision: 'bf16', recompute: false,
           hw: makeHw('h100-sxm', 16384),
           stages: [makeStage('Pretraining', '15.6T', 34.5)]
         };
       }
     };
+
+    // Model presets: active parameters and the published token budget of each training stage.
+    // Choosing one changes only these; GPU type, count, precision, price and stage efficiencies stay as set.
+    // N counts active parameters as each report does: excluding embeddings for Nemotron, all weights for the dense Olmo models.
+    // Post-training beyond SFT (DPO, RL, distillation) isn't a 6·N·D workload and is left out.
+    const MODELS = [
+      {
+        id: 'geodesic-filter-30b', group: 'Geodesic Research', name: 'Data-filtering 30B-A3B (2026)',
+        params: '3.2B',
+        stages: [['Pretraining', '500B'], ['Midtraining', '50B']],
+        note: 'Geodesic and Redwood\'s subversion-filtering models: the Nemotron 3 Nano architecture (3.2B active of 31.6B) trained from scratch on 500B tokens at 8K context, then 50B at 32K. No post-training.',
+        src: ['src-geodesic-filter', 'src-nemotron3-nano']
+      },
+      {
+        id: 'nemotron-3-nano', group: 'NVIDIA Nemotron 3', name: 'Nemotron 3 Nano 30B-A3B (2025)',
+        params: '3.2B',
+        stages: [['Pretraining', '25T'], ['Long context', '121B'], ['SFT', '218B']],
+        note: 'Hybrid Mamba-Transformer MoE, 3.2B active (excluding embeddings) of 31.6B. Pretrained in BF16 on 25T tokens (23.5T + 1.5T), then 121B of long-context training. SFT is an upper bound: 13,000 steps of 64 × 256K packed tokens. RL is left out.',
+        src: ['src-nemotron3-nano']
+      },
+      {
+        id: 'nemotron-3-super', group: 'NVIDIA Nemotron 3', name: 'Nemotron 3 Super 120B-A12B (2026)',
+        params: '12.1B',
+        stages: [['Pretraining', '25T'], ['Long context', '51B'], ['SFT', '80B']],
+        note: 'LatentMoE hybrid, 12.1B active (excluding embeddings) of 120.6B. Pretrained mostly in NVFP4 on 25T tokens (20T + 5T); long context 34B at 1M plus 17B mixed; SFT 80B. Its multi-token-prediction heads add compute that 6·N·D leaves out. RL is left out.',
+        src: ['src-nemotron3-super']
+      },
+      {
+        id: 'nemotron-3-ultra', group: 'NVIDIA Nemotron 3', name: 'Nemotron 3 Ultra 550B-A55B (2026)',
+        params: '55B',
+        stages: [['Pretraining', '20T'], ['Long context', '33B'], ['SFT', '70B']],
+        note: 'LatentMoE hybrid, 55B active of 550B. Pretrained mostly in NVFP4 on 20T tokens (15T + 5T), then 33B of long-context training. SFT is an upper bound from its packed samples. Two rolled-back divergences, ablation branches, RL and multi-teacher distillation are left out; the report doesn\'t size them.',
+        src: ['src-nemotron3-ultra']
+      },
+      {
+        id: 'olmo-3-7b', group: 'Ai2 Olmo 3', name: 'Olmo 3 7B (2025)',
+        params: '7.3B',
+        stages: [['Pretraining', '5.93T'], ['Midtraining', '100B'], ['Long context', '50B'], ['Think SFT', '45.4B']],
+        note: 'Dense, 7.3B parameters counting all weights. Ai2 reports about 43% MFU in BF16 on H100s. SFT is the Think model\'s; DPO and RL are left out.',
+        src: ['src-olmo3']
+      },
+      {
+        id: 'olmo-3-32b', group: 'Ai2 Olmo 3', name: 'Olmo 3 32B (2025)',
+        params: '32.2B',
+        stages: [['Pretraining', '5.5T'], ['Midtraining (2 × 100B)', '200B'], ['Long context', '100B'], ['Think SFT', '45.2B']],
+        note: 'Dense, 32.2B parameters counting all weights. Midtraining ran twice on 100B tokens with different seeds before merging. Ai2 reports about 41% MFU in BF16, and about 56 days on 1,024 H100s ($2.75M at $2/GPU-hour) from the start of training to the evaluated Think model.',
+        src: ['src-olmo3']
+      }
+    ];
+    const MODEL_BY_ID = {};
+    MODELS.forEach(function (m) { MODEL_BY_ID[m.id] = m; });
 
     function sanitize(raw) {
       if (!raw || typeof raw !== 'object' || !Array.isArray(raw.stages) || !raw.stages.length) return null;
@@ -2294,7 +2428,7 @@
       const num = function (v, d) { return typeof v === 'number' && isFinite(v) ? v : d; };
       const hw = function (h) {
         h = h && typeof h === 'object' ? h : {};
-        const gpu = (h.gpu === CUSTOM || GPU_BY_ID[h.gpu]) ? h.gpu : DEFAULT_GPU;
+        const gpu = (h.gpu === CUSTOM || hasOwn(GPU_BY_ID, h.gpu)) ? h.gpu : DEFAULT_GPU;
         return {
           gpu: gpu,
           count: Math.max(1, Math.round(num(h.count, 8))),
@@ -2306,7 +2440,8 @@
       const legacyTotal = raw.mode === 'share' ? parseQty(raw.total) : NaN;
       return {
         params: str(raw.params, '8B'),
-        precision: PREC_NAMES[raw.precision] ? raw.precision : 'bf16',
+        precision: hasOwn(PREC_NAMES, raw.precision) ? raw.precision : 'bf16',
+        recompute: raw.recompute === true,
         hw: hw(raw.hw),
         stages: raw.stages.slice(0, MAX_STAGES).map(function (s, i) {
           s = s && typeof s === 'object' ? s : {};
@@ -2369,26 +2504,64 @@
       return { tflops: g.bf16, prec: 'bf16', fellBack: want !== 'bf16' };
     }
 
+    // FLOPs per parameter per token: 2 forward + 4 backward, plus 2 more when the forward pass is recomputed.
+    function coef() { return state.recompute ? 8 : 6; }
+
+    // MFU counts only the model's 6N FLOPs; with full recomputation the efficiency is hardware utilisation.
+    function utilLabel() { return state.recompute ? 'HFU' : 'MFU'; }
+
+    function isNum(v) { return typeof v === 'number' && isFinite(v); }
+
+    // Validation: each returns { field: message } for fields whose value can't be used.
+    function hwErrors(hw) {
+      const e = {};
+      if (!isNum(hw.count)) e.count = 'Enter the number of GPUs.';
+      else if (hw.count < 1) e.count = 'Enter at least 1 GPU.';
+      else if (!Number.isInteger(hw.count)) e.count = 'Enter a whole number of GPUs.';
+      if (isNum(hw.price) && hw.price < 0) e.price = 'A price can\'t be negative.';
+      if (hw.gpu === CUSTOM && !isPos(hw.custom)) e.custom = 'Enter the GPU\'s peak TFLOP/s, above 0.';
+      return e;
+    }
+
+    function stageErrors(st, D, peak) {
+      const e = {};
+      const u = utilLabel();
+      if (!isPos(D)) e.tokens = 'Enter a number above 0, such as 500B or 1.5T.';
+      if (st.eff === 'mfu') {
+        if (!isNum(st.mfu) || st.mfu <= 0) e.eff = 'Enter an ' + u + ' above 0%.';
+        else if (st.mfu > 100) e.eff = u + ' can\'t exceed 100%.';
+      } else if (!isPos(st.obs)) {
+        e.eff = 'Enter the achieved TFLOP/s per GPU, above 0.';
+      } else if (isPos(peak.tflops) && st.obs > peak.tflops) {
+        e.eff = 'Above the ' + PREC_NAMES[peak.prec] + ' peak of ' + fmtTflops(peak.tflops) + ' TFLOP/s per GPU.';
+      }
+      return e;
+    }
+
     function compute() {
       const N = parseQty(state.params);
+      const K = coef();
       const rows = state.stages.map(function (st, i) {
         const hw = st.own && st.hw ? st.hw : state.hw;
         const peak = peakFor(hw);
         const D = parseQty(st.tokens);
+        const err = stageErrors(st, D, peak);
+        const hwErr = hwErrors(hw);
         const achieved = st.eff === 'mfu' ? peak.tflops * st.mfu / 100 : st.obs;
-        const C = 6 * N * D;
-        const ok = isPos(N) && isPos(D) && isPos(achieved) && isPos(hw.count);
+        const C = K * N * D;
+        const ok = isPos(N) && !err.tokens && !err.eff && !hwErr.count && !(hwErr.custom && st.eff === 'mfu') && isPos(achieved);
         const gpuHours = ok ? C / (achieved * 1e12) / 3600 : NaN;
-        const price = isFinite(hw.price) && hw.price !== null && hw.price >= 0 ? hw.price : null;
+        const price = isNum(hw.price) && hw.price >= 0 ? hw.price : null;
         return {
           i: i, st: st, hw: hw, peak: peak, D: D, C: C, ok: ok,
+          err: err, hwErr: hwErr,
           achieved: achieved,
           mfu: isPos(peak.tflops) ? achieved / peak.tflops : NaN,
           gpuHours: gpuHours,
           wall: ok ? gpuHours / hw.count : NaN,
           price: price,
           cost: ok && price !== null ? gpuHours * price : NaN,
-          tps: isPos(N) && isPos(achieved) ? achieved * 1e12 / (6 * N) : NaN,
+          tps: isPos(N) && isPos(achieved) ? achieved * 1e12 / (K * N) : NaN,
           color: COLORS[i % COLORS.length]
         };
       });
@@ -2431,13 +2604,57 @@
 
     function renderGlobalInputs() {
       $('params').value = state.params;
+      $('modelSelect').innerHTML = modelOptionsHTML();
+      setPressed($('recomputeSeg'), state.recompute ? 'full' : 'off');
       $('gpuSelect').innerHTML = gpuOptionsHTML(state.hw.gpu);
       $('customPeakField').hidden = state.hw.gpu !== CUSTOM;
-      $('customPeak').value = state.hw.custom;
-      $('gpuCount').value = state.hw.count;
+      $('customPeak').value = state.hw.custom == null ? '' : state.hw.custom;
+      $('gpuCount').value = state.hw.count == null ? '' : state.hw.count;
       $('price').value = priceVal(state.hw.price);
       setPressed($('precisionSeg'), state.precision);
       renderPrecisionSupport();
+    }
+
+    // ---------- Model presets ----------
+    function modelOptionsHTML() {
+      let html = '<option value="">Custom (your own values)</option>';
+      const groups = [];
+      MODELS.forEach(function (m) { if (groups.indexOf(m.group) < 0) groups.push(m.group); });
+      groups.forEach(function (g) {
+        html += '<optgroup label="' + esc(g) + '">';
+        MODELS.filter(function (m) { return m.group === g; }).forEach(function (m) {
+          html += '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>';
+        });
+        html += '</optgroup>';
+      });
+      return html;
+    }
+
+    function near(a, b) { return isPos(a) && isPos(b) && Math.abs(a - b) <= 1e-6 * Math.max(a, b); }
+
+    // The preset whose parameters and stage tokens match the current inputs, if any.
+    function matchedModel() {
+      const N = parseQty(state.params);
+      for (let k = 0; k < MODELS.length; k++) {
+        const m = MODELS[k];
+        if (!near(parseQty(m.params), N) || m.stages.length !== state.stages.length) continue;
+        if (m.stages.every(function (s, j) { return near(parseQty(s[1]), parseQty(state.stages[j].tokens)); })) return m;
+      }
+      return null;
+    }
+
+    // A preset sets the model and its token budgets only. Each stage keeps its efficiency and hardware settings.
+    function applyModel(id) {
+      if (!hasOwn(MODEL_BY_ID, id)) return;
+      const m = MODEL_BY_ID[id];
+      const old = state.stages;
+      state.params = m.params;
+      state.stages = m.stages.map(function (s, j) {
+        const prev = old[j];
+        if (!prev) return makeStage(s[0], s[1], DEFAULT_MFU);
+        return { name: s[0], tokens: s[1], eff: prev.eff, mfu: prev.mfu, obs: prev.obs, own: prev.own, hw: prev.hw };
+      });
+      renderAll();
     }
 
     function renderPrecisionSupport() {
@@ -2451,18 +2668,19 @@
 
     function hwBlockHTML(hw, i) {
       const p = 'st' + i + '-';
+      const desc = ' aria-describedby="' + p + 'hw-hint"';
       return '' +
         '<div class="stage-hw"><div class="fields">' +
-          '<div class="field field--wide"><label for="' + p + 'gpu">GPU type</label>' +
+          '<div class="field"><label for="' + p + 'gpu">GPU type</label>' +
             '<div class="input-wrap"><select id="' + p + 'gpu" data-f="hw-gpu">' + gpuOptionsHTML(hw.gpu) + '</select></div></div>' +
-          (hw.gpu === CUSTOM ?
-            '<div class="field field--wide"><label for="' + p + 'custom">Peak dense throughput per GPU</label>' +
-              '<div class="input-wrap"><input id="' + p + 'custom" type="number" min="0" step="any" inputmode="decimal" data-f="hw-custom" value="' + esc(hw.custom) + '"><span class="affix">TFLOP/s</span></div></div>' : '') +
           '<div class="field"><label for="' + p + 'count">Number of GPUs</label>' +
-            '<div class="input-wrap"><input id="' + p + 'count" type="number" min="1" step="1" inputmode="numeric" data-f="hw-count" value="' + esc(hw.count) + '"><span class="affix">GPUs</span></div></div>' +
-          '<div class="field"><label for="' + p + 'price">Cost per GPU-hour</label>' +
-            '<div class="input-wrap"><span class="affix affix--pre">$</span><input id="' + p + 'price" type="number" min="0" step="any" inputmode="decimal" placeholder="optional" data-f="hw-price" value="' + esc(priceVal(hw.price)) + '"><span class="affix">/ GPU-hr</span></div></div>' +
-          '<p class="hint field--wide" data-hint="hw"></p>' +
+            '<div class="input-wrap"><input id="' + p + 'count" type="number" min="1" step="1" inputmode="numeric" data-f="hw-count" value="' + esc(hw.count == null ? '' : hw.count) + '"' + desc + '><span class="affix">GPUs</span></div></div>' +
+          (hw.gpu === CUSTOM ?
+            '<div class="field"><label for="' + p + 'custom">Peak dense throughput</label>' +
+              '<div class="input-wrap"><input id="' + p + 'custom" type="number" min="0" step="any" inputmode="decimal" data-f="hw-custom" value="' + esc(hw.custom == null ? '' : hw.custom) + '"' + desc + '><span class="affix">TFLOP/s</span></div></div>' : '') +
+          '<div class="field' + (hw.gpu === CUSTOM ? '' : ' field--wide') + '"><label for="' + p + 'price">Cost per GPU-hour</label>' +
+            '<div class="input-wrap"><span class="affix affix--pre">$</span><input id="' + p + 'price" type="number" min="0" step="any" inputmode="decimal" placeholder="optional" data-f="hw-price" value="' + esc(priceVal(hw.price)) + '"' + desc + '><span class="affix">/ GPU-hr</span></div></div>' +
+          '<p class="hint field--wide" id="' + p + 'hw-hint" data-hint="hw"></p>' +
         '</div></div>';
     }
 
@@ -2471,34 +2689,36 @@
       const color = COLORS[i % COLORS.length];
       const canRemove = state.stages.length > 1;
       const effIsMfu = st.eff === 'mfu';
+      const u = utilLabel();
+      const effVal = effIsMfu ? st.mfu : st.obs;
       return '' +
         '<div class="stage" data-i="' + i + '" style="--stage-color:' + color + '">' +
           '<div class="stage-head">' +
             '<span class="stage-num" aria-hidden="true">' + String(i + 1).padStart(2, '0') + '</span>' +
             '<input class="stage-name" type="text" maxlength="40" data-f="name" value="' + esc(st.name) + '" aria-label="Name of stage ' + (i + 1) + '">' +
+            '<p class="stage-result" data-out="result" aria-live="polite"></p>' +
             '<button type="button" class="icon-btn" data-act="remove" aria-label="Remove stage ' + (i + 1) + '"' + (canRemove ? '' : ' disabled') + '>' +
               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
             '</button>' +
           '</div>' +
           '<div class="fields">' +
             '<div class="field"><div class="field-label-row"><label for="' + p + 'amt">Tokens</label></div>' +
-              '<div class="input-wrap"><input id="' + p + 'amt" type="text" autocomplete="off" spellcheck="false" data-f="tokens" value="' + esc(st.tokens) + '" placeholder="e.g. 500B"><span class="affix">tokens</span></div>' +
-              '<p class="hint" data-hint="amt"></p></div>' +
+              '<div class="input-wrap"><input id="' + p + 'amt" type="text" autocomplete="off" spellcheck="false" data-f="tokens" value="' + esc(st.tokens) + '" placeholder="e.g. 500B" aria-describedby="' + p + 'amt-hint"><span class="affix">tokens</span></div>' +
+              '<p class="hint" id="' + p + 'amt-hint" data-hint="amt"></p></div>' +
             '<div class="field">' +
               '<div class="field-label-row">' +
                 '<label for="' + p + 'eff">Efficiency</label>' +
                 '<div class="seg seg--sm" role="group" aria-label="Efficiency input for stage ' + (i + 1) + '">' +
-                  '<button type="button" data-act="eff" data-v="mfu" aria-pressed="' + effIsMfu + '">MFU</button>' +
+                  '<button type="button" data-act="eff" data-v="mfu" aria-pressed="' + effIsMfu + '">' + u + '</button>' +
                   '<button type="button" data-act="eff" data-v="obs" aria-pressed="' + !effIsMfu + '">Observed</button>' +
                 '</div>' +
               '</div>' +
-              '<div class="input-wrap"><input id="' + p + 'eff" type="number" min="0" step="any" inputmode="decimal" data-f="' + (effIsMfu ? 'mfu' : 'obs') + '" value="' + esc(effIsMfu ? st.mfu : (st.obs == null ? '' : st.obs)) + '"><span class="affix">' + (effIsMfu ? '% MFU' : 'TFLOP/s per GPU') + '</span></div>' +
-              '<p class="hint" data-hint="eff"></p>' +
+              '<div class="input-wrap"><input id="' + p + 'eff" type="number" min="0" step="any" inputmode="decimal" data-f="' + (effIsMfu ? 'mfu' : 'obs') + '" value="' + esc(effVal == null ? '' : effVal) + '" aria-describedby="' + p + 'eff-hint"><span class="affix">' + (effIsMfu ? '% ' + u : 'TFLOP/s per GPU') + '</span></div>' +
+              '<p class="hint" id="' + p + 'eff-hint" data-hint="eff"></p>' +
             '</div>' +
           '</div>' +
           '<label class="stage-own"><input type="checkbox" data-f="own"' + (st.own ? ' checked' : '') + '> Use different hardware for this stage</label>' +
           (st.own && st.hw ? hwBlockHTML(st.hw, i) : '') +
-          '<p class="stage-result" data-out="result"></p>' +
         '</div>';
     }
 
@@ -2519,14 +2739,14 @@
 
     // 26,952 -> "27k", 2,666,025 -> "2.67M"
     function fmtCompact(n) {
-      if (!isFinite(n)) return '—';
+      if (!isNum(n)) return '—';
       if (n >= 1e6) return trimNum(n / 1e6, 3) + 'M';
       if (n >= 1e3) return trimNum(n / 1e3, 3) + 'k';
       return fmtHours(n);
     }
 
     function fmtDays(d) {
-      if (!isFinite(d)) return '—';
+      if (!isNum(d)) return '—';
       if (d < 10) return d.toFixed(2);
       if (d < 100) return d.toFixed(1);
       return fmtInt(d);
@@ -2571,15 +2791,36 @@
       return t;
     }
 
+    // Mark an input red and explain why in its hint, or clear the error and show the normal hint.
+    // A number field the browser can't parse (e.g. "1e") counts as invalid too.
+    function setFieldError(input, hint, msg, okHtml) {
+      if (!input) return '';
+      if (!msg && input.validity && input.validity.badInput) msg = 'Not a valid number.';
+      const wrap = input.closest('.input-wrap');
+      if (wrap) wrap.classList.toggle('invalid', !!msg);
+      if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+      if (hint && okHtml !== undefined) hint.innerHTML = msg ? '<span class="err">' + msg + '</span>' : okHtml;
+      return msg || '';
+    }
+
     function update() {
       const r = compute();
       const N = r.N;
+      const K = coef();
+      const u = utilLabel();
 
-      // Model hint
-      $('paramsWrap').classList.toggle('invalid', !isPos(N));
-      $('paramsHint').innerHTML = isPos(N)
-        ? '= ' + esc(fmtQtyWords(N)) + ' parameters · 6N = ' + fmtSci(6 * N) + ' FLOPs per token'
-        : '<span class="warn">Enter a number such as 8B, 70e9 or 405,000,000,000.</span>';
+      // Model preset, parameters and recomputation
+      const mm = matchedModel();
+      $('modelSelect').value = mm ? mm.id : '';
+      $('modelHint').innerHTML = mm
+        ? mm.note + citeHTML(mm.src)
+        : 'Fills in parameters and stage tokens. Hardware stays as set.';
+      setFieldError($('params'), $('paramsHint'),
+        isPos(N) ? '' : 'Enter a number above 0, such as 8B or 70e9.',
+        isPos(N) ? '= ' + esc(fmtQtyWords(N)) + ' · ' + K + 'N = ' + fmtSci(K * N) + ' FLOPs/token' : '');
+      $('recomputeHint').innerHTML = state.recompute
+        ? 'The forward pass runs twice, so efficiency is read as HFU. <a href="#concept-mfu">When to use this</a>'
+        : '2 forward + 4 backward FLOPs per parameter. Pair with an MFU. <a href="#concept-mfu">When to use 8</a>';
 
       // Running token total: the stages add up
       $('stageSumExpr').innerHTML = r.rows.map(function (row, i) {
@@ -2590,42 +2831,47 @@
         ? fmtQty(r.D) + (isPos(N) ? '<small>' + fmtInt(r.D / N) + ' tokens per parameter</small>' : '')
         : '—';
 
-      // Global hardware hints
+      // Global hardware fields
       const gPeak = peakFor(state.hw);
+      const gErr = hwErrors(state.hw);
       $('peakHint').innerHTML = peakText(state.hw, gPeak);
-      $('priceHint').innerHTML = priceText(state.hw);
-      $('countHint').innerHTML = isPos(state.hw.count) ? '' : '<span class="warn">Enter at least 1 GPU.</span>';
+      setFieldError($('gpuCount'), $('countHint'), gErr.count, '');
+      setFieldError($('price'), $('priceHint'), gErr.price, priceText(state.hw));
+      setFieldError($('customPeak'), $('customPeakHint'), state.hw.gpu === CUSTOM ? gErr.custom : '',
+        'The dense datasheet peak for the selected precision. To skip it, switch a stage to <strong>Observed</strong>.');
 
-      // Per-stage hints and inline results
+      // Per-stage fields and inline results
       r.rows.forEach(function (row) {
         const el = document.querySelector('.stage[data-i="' + row.i + '"]');
         if (!el) return;
         const st = row.st;
-        const amtHint = el.querySelector('[data-hint="amt"]');
-        el.querySelector('[data-f="tokens"]').parentElement.classList.toggle('invalid', !isPos(row.D));
-        amtHint.innerHTML = isPos(row.D)
-          ? '= ' + esc(fmtQtyWords(row.D)) + (r.D > 0 && r.rows.length > 1 ? ' · ' + fmtPct(row.D / r.D) + ' of all tokens' : '')
-          : '<span class="warn">Enter a number such as 500B or 1.5T.</span>';
-        const effHint = el.querySelector('[data-hint="eff"]');
-        if (st.eff === 'mfu') {
-          effHint.innerHTML = isPos(row.achieved)
-            ? '= ' + fmtTflops(row.achieved) + ' TFLOP/s per GPU (' + PREC_NAMES[row.peak.prec] + ')'
-            : '<span class="warn">Enter an MFU above 0%.</span>';
-        } else {
-          effHint.innerHTML = isPos(row.achieved)
-            ? '= ' + fmtPct(row.mfu) + ' MFU vs ' + esc(gpuName(row.hw.gpu)) + ' ' + PREC_NAMES[row.peak.prec] + ' peak'
-            : '<span class="warn">Enter achieved TFLOP/s per GPU.</span>';
-        }
+        setFieldError(el.querySelector('[data-f="tokens"]'), el.querySelector('[data-hint="amt"]'), row.err.tokens,
+          isPos(row.D) ? '= ' + esc(fmtQtyWords(row.D)) + (r.D > 0 && r.rows.length > 1 ? ' · ' + fmtPct(row.D / r.D) + ' of all tokens' : '') : '');
+        const effOk = st.eff === 'mfu'
+          ? (isPos(row.achieved) ? '= ' + fmtTflops(row.achieved) + ' TFLOP/s per GPU (' + PREC_NAMES[row.peak.prec] + ')' : '')
+          : (isFinite(row.mfu) ? '= ' + fmtPct(row.mfu) + ' ' + u + ' vs ' + esc(gpuName(row.hw.gpu)) + ' ' + PREC_NAMES[row.peak.prec] + ' peak' : 'Enter the peak to see the implied ' + u + '.');
+        setFieldError(el.querySelector('[data-f="mfu"], [data-f="obs"]'), el.querySelector('[data-hint="eff"]'), row.err.eff, effOk);
+
+        // A stage's own hardware: each bad field turns red; the shared hint lists the problems.
         const hwHint = el.querySelector('[data-hint="hw"]');
-        if (hwHint) hwHint.innerHTML = peakText(row.hw, row.peak) + '<br>' + priceText(row.hw);
+        if (hwHint) {
+          const msgs = [
+            setFieldError(el.querySelector('[data-f="hw-count"]'), null, row.hwErr.count),
+            setFieldError(el.querySelector('[data-f="hw-custom"]'), null, row.hwErr.custom),
+            setFieldError(el.querySelector('[data-f="hw-price"]'), null, row.hwErr.price)
+          ].filter(Boolean);
+          hwHint.innerHTML = msgs.length
+            ? '<span class="err">' + msgs.join(' ') + '</span>'
+            : peakText(row.hw, row.peak) + '<br>' + priceText(row.hw);
+        }
+
         const out = el.querySelector('[data-out="result"]');
         if (row.ok) {
-          const dur = fmtDuration(row.wall);
           out.innerHTML = '<span><strong>' + fmtHours(row.gpuHours) + '</strong> GPU-hours</span>' +
-            '<span><strong>' + dur.main + '</strong> on ' + fmtInt(row.hw.count) + ' GPUs</span>' +
+            '<span><strong>' + fmtDuration(row.wall).main + '</strong>' + (st.own ? ' on ' + fmtInt(row.hw.count) + ' GPUs' : '') + '</span>' +
             (isFinite(row.cost) ? '<span><strong>' + fmtMoney(row.cost) + '</strong></span>' : '');
         } else {
-          out.innerHTML = '<span>Complete the inputs to see this stage\'s estimate.</span>';
+          out.innerHTML = '<span class="pending">Fix the fields in red to see this stage.</span>';
         }
       });
 
@@ -2637,10 +2883,10 @@
         let sub = '≈ ' + fmtHours(r.gpuHours / 24) + ' GPU-days';
         if (mixedGpus) sub += ', summed across GPU types';
         else sub += ' on ' + esc(gpuName(r.valid[0].hw.gpu));
-        if (!r.allOk) sub += ' · some stages incomplete';
+        if (!r.allOk) sub += ' · leaves out stages with fields in red';
         $('resGpuHoursSub').innerHTML = sub;
       } else {
-        $('resGpuHoursSub').textContent = 'Complete the inputs to see an estimate.';
+        $('resGpuHoursSub').textContent = 'Fix the fields marked in red to see an estimate.';
       }
 
       const dur = fmtDuration(r.wall);
@@ -2660,6 +2906,8 @@
       }
 
       $('resFlops').innerHTML = has ? fmtSci(r.C) : '—';
+      $('resFlopsSub').textContent = 'FLOPs (' + K + '·N·D' + (state.recompute ? ', with recomputation' : '') + ')';
+      $('thUtil').textContent = u;
       $('resTpp').textContent = isPos(N) && r.D > 0 ? fmtInt(r.D / N) : '—';
 
       // Stage bars: GPU-hours and wall-clock days, each with its number above the segment
@@ -2682,10 +2930,10 @@
       // Warnings
       const warns = [];
       r.rows.forEach(function (row) {
-        const name = esc(row.st.name);
-        if (isFinite(row.mfu) && row.mfu > 1) warns.push(name + ': efficiency is above 100% of peak, which is impossible. Check the inputs.');
-        else if (isFinite(row.mfu) && row.mfu > 0.6) warns.push(name + ': ' + fmtPct(row.mfu) + ' MFU is above what large public runs report (up to about 55%).');
-        if (row.hw.gpu === CUSTOM && !isPos(row.hw.custom) && row.st.eff === 'mfu') warns.push(name + ': enter a peak TFLOP/s for the custom GPU.');
+        // Impossible values are field errors (in red); this flags values that are possible but unusually high.
+        if (row.ok && isFinite(row.mfu) && row.mfu > 0.6) {
+          warns.push(esc(row.st.name) + ': ' + fmtPct(row.mfu) + ' ' + u + ' is above what large public runs report (up to about ' + (state.recompute ? '58' : '55') + '%).');
+        }
       });
       $('warnings').innerHTML = warns.map(function (w) { return '<li>' + WARN_ICON + '<span>' + w + '</span></li>'; }).join('');
 
@@ -2784,6 +3032,20 @@
       state.precision = b.dataset.v;
       setPressed($('precisionSeg'), state.precision);
       update();
+    });
+
+    $('recomputeSeg').addEventListener('click', function (e) {
+      const b = e.target.closest('button');
+      if (!b) return;
+      state.recompute = b.dataset.v === 'full';
+      setPressed($('recomputeSeg'), b.dataset.v);
+      renderStages(); // efficiency labels switch between MFU and HFU
+      update();
+    });
+
+    $('modelSelect').addEventListener('change', function (e) {
+      if (e.target.value) applyModel(e.target.value);
+      else update();
     });
 
     $('addStage').addEventListener('click', function () {
