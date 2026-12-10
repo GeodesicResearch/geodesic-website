@@ -3,7 +3,8 @@
   "tags": ["Empirics", "Conceptual", "Strategy"],
   "include": {
     "qqyxTYssqLgFsjvJu": "Knowledge of graders… is a Geodesic and Arrow Research collaboration; Lennie Wells is not on the team list",
-    "n5htoDGvKKJFAjji2": "Constitutional Midtraining is a Geodesic and University of Oxford paper (Cameron Tice, Puria Radmard); posted on Desiree Cho's account"
+    "n5htoDGvKKJFAjji2": "Constitutional Midtraining is a Geodesic and University of Oxford paper (Cameron Tice, Puria Radmard); posted on Desiree Cho's account",
+    "5dJ2Bu9hZDQXxvADR": "Models probably should not know so much… is Cameron Tice's solo post on Geodesic's metagaming work, listed by request; fetched by id because his account isn't in SOURCES"
   },
   "exclude": {
     "FogmcDHA6AdMGukum": "“Alignment Engineering” vs. “Misalignment Science”, left off by request",
@@ -23,6 +24,19 @@
     "David Demitri Africa": ["UK AI Security Institute"]
   },
   "posts": {
+    "sKL52JbkAx2Z2e2iW": {
+      "tag": "Empirics",
+      "authors": [
+        "Edward James Young", "Cameron Tice", "Nathalie Kirch", "Kyle O'Brien",
+        {"name": "David Demitri Africa", "aff": ["Resolution"]},
+        "Puria Radmard"
+      ],
+      "artifact": {"kind": "paper", "label": "Paper", "url": "https://www.alphaxiv.org/abs/2612.02221"}
+    },
+    "5dJ2Bu9hZDQXxvADR": {
+      "tag": "Conceptual",
+      "authors": ["Cameron Tice"]
+    },
     "n5htoDGvKKJFAjji2": {
       "tag": "Empirics",
       "authors": [
