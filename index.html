@@ -914,6 +914,44 @@
       margin-bottom: 2rem;
     }
 
+    .careers-roles {
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .careers-role {
+      padding: 2rem 0;
+    }
+
+    .careers-role + .careers-role {
+      border-top: 1px solid var(--bg-warm);
+    }
+
+    .careers-role-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 2vw, 1.6rem);
+      font-weight: 400;
+      margin-bottom: 0.75rem;
+    }
+
+    .careers-role .careers-body {
+      margin-bottom: 1.5rem;
+    }
+
+    .careers-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn--outline {
+      background: transparent;
+      color: #154D39;
+      border: 1px solid #154D39;
+    }
+
     .btn {
       display: inline-flex;
       align-items: center;
@@ -1519,12 +1557,23 @@
       <div class="careers-inner">
         <p class="section-label reveal">Join Us</p>
         <h2 class="careers-heading reveal" style="transition-delay: 0.1s;">Help build the future<br>of AI safety</h2>
-        <p class="careers-body reveal" style="transition-delay: 0.15s; margin-bottom: 1rem;"><strong>Geodesic is hiring Members of Technical Staff.</strong></p>
-        <p class="careers-body reveal" style="transition-delay: 0.2s;">We're looking for technical staff with experience across the ML and alignment research stack: multi-GPU / HPC training and evals experience, deep familiarity with data-centric alignment methods, and an <em>insatiable desire to improve the outcomes of developing superintelligence.</em></p>
-        <p class="careers-body reveal" style="transition-delay: 0.25s;">If this sounds like you, please <a href="https://airtable.com/appuugUGFPJEy6XCX/pagVvTAIa81UxrEir/form" style="color: var(--accent); text-decoration: underline;">apply</a>.</p>
-        <div class="careers-buttons reveal" style="transition-delay: 0.3s; display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: center;">
-          <a href="https://drive.google.com/file/d/1E9qlZQC8Wtan9UoVDBsl1SYo5CkEzfTg/view?usp=sharing" target="_blank" rel="noopener" class="btn" style="background: transparent; color: #154D39; border: 1px solid #154D39;">Job Details</a>
-          <a href="https://airtable.com/appuugUGFPJEy6XCX/pagVvTAIa81UxrEir/form" target="_blank" rel="noopener" class="btn btn--primary">Apply Now</a>
+        <div class="careers-roles">
+          <div class="careers-role reveal" style="transition-delay: 0.15s;">
+            <h3 class="careers-role-title">Member of Technical Staff</h3>
+            <p class="careers-body">We're looking for technical staff with experience across the ML and alignment research stack: multi-GPU / HPC training and evals experience, deep familiarity with data-centric alignment methods, and an <em>insatiable desire to improve the outcomes of developing superintelligence.</em></p>
+            <div class="careers-buttons">
+              <a href="https://drive.google.com/file/d/1E9qlZQC8Wtan9UoVDBsl1SYo5CkEzfTg/view?usp=sharing" target="_blank" rel="noopener" class="btn btn--outline">Job Details</a>
+              <a href="https://airtable.com/appuugUGFPJEy6XCX/pagVvTAIa81UxrEir/form" target="_blank" rel="noopener" class="btn btn--primary">Apply Now</a>
+            </div>
+          </div>
+          <div class="careers-role reveal" style="transition-delay: 0.25s;">
+            <h3 class="careers-role-title">Member of Staff, Operations</h3>
+            <p class="careers-body">We're also looking for someone to help run and scale Geodesic's operations.<br>See the job details for more.</p>
+            <div class="careers-buttons">
+              <a href="https://drive.google.com/file/d/15U9Z6eyTASmFiEue21veom56wjXcJutv/view?usp=sharing" target="_blank" rel="noopener" class="btn btn--outline">Job Details</a>
+              <a href="https://tally.so/r/QoABGY" target="_blank" rel="noopener" class="btn btn--primary">Express Interest</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
