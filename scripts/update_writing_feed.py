@@ -9,7 +9,7 @@ they may be on any LessWrong account. Posts are pulled from the SOURCES users'
 LessWrong pages (including posts they co-author), newest first. Tags, full bylines,
 affiliations and linked papers come from scripts/writing_feed.json, which
 must have an entry for every post that is listed. Titles link to the post's
-page on the blog, so run scripts/build_blog.py as well.
+article page, so run scripts/build_articles.py as well.
 
     python3 scripts/update_writing_feed.py            # rewrite index.html
     python3 scripts/update_writing_feed.py --dry-run  # print the kept/dropped posts
@@ -141,7 +141,7 @@ def render(p):
               <span class="writing-tag writing-tag--{m["tag"].lower()}">{m["tag"]}</span>
             </div>
             <div class="writing-main">
-              <h3 class="writing-title"><a href="/blog/{m["slug"]}/">{esc(p["title"])}</a></h3>
+              <h3 class="writing-title"><a href="/articles/{m["slug"]}/">{esc(p["title"])}</a></h3>
               <p class="writing-by">{authors}</p>
               <p class="writing-aff">{affs}</p>
             </div>{artifact}

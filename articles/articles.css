@@ -1,4 +1,4 @@
-/* Blog styles, shared by every article page. Type, colours, nav and footer match the homepage,
+/* Article styles, shared by every article page. Type, colours, nav and footer match the homepage,
    but the background is pure white so that figures blend into the page. */
 *, *::before, *::after {
   margin: 0;
