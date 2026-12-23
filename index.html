@@ -915,35 +915,114 @@
     }
 
     .careers-roles {
-      display: flex;
-      flex-direction: column;
-      text-align: center;
+      max-width: 720px;
+      margin: 2.5rem auto 0;
+      border-top: 1px solid var(--bg-warm);
+      text-align: left;
     }
 
     .careers-role {
-      padding: 2rem 0;
-    }
-
-    .careers-role + .careers-role {
-      border-top: 1px solid var(--bg-warm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding: 1.6rem 0.25rem;
+      border-bottom: 1px solid var(--bg-warm);
     }
 
     .careers-role-title {
       font-family: var(--font-display);
       font-size: clamp(1.3rem, 2vw, 1.6rem);
       font-weight: 400;
-      margin-bottom: 0.75rem;
+      margin: 0;
     }
 
-    .careers-role .careers-body {
-      margin-bottom: 1.5rem;
-    }
-
-    .careers-buttons {
+    .careers-actions {
       display: flex;
-      gap: 1rem;
-      justify-content: center;
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .careers-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s ease;
+    }
+
+    .careers-link:hover {
+      border-bottom-color: var(--accent);
+    }
+
+    .careers-link svg {
+      width: 10px;
+      height: 10px;
+    }
+
+    .careers-actions .btn {
+      padding: 0.75rem 1.5rem;
+      font-size: 0.75rem;
+    }
+
+    @media (max-width: 600px) {
+      .careers-role {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+        padding: 1.5rem 0;
+      }
+
+      .careers-role-title {
+        text-align: center;
+      }
+
+      .careers-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+      }
+
+      .careers-actions .careers-link,
+      .careers-actions .btn {
+        justify-content: center;
+        padding: 0.8rem 0.5rem;
+        font-size: 0.72rem;
+        border: 1px solid var(--accent);
+        border-radius: 2px;
+      }
+    }
+
+    .careers-location {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .careers-location span {
+      white-space: nowrap;
+    }
+
+    .careers-location svg {
+      width: 1em;
+      height: 1em;
+      margin-right: 0.4rem;
+      vertical-align: -0.125em;
+      color: var(--accent);
+    }
+
+    @media (max-width: 480px) {
+      .careers-location {
+        font-size: 0.85rem;
+      }
     }
 
     .btn--outline {
@@ -1573,21 +1652,27 @@
       <div class="careers-inner">
         <p class="section-label reveal">Join Us</p>
         <h2 class="careers-heading reveal" style="transition-delay: 0.1s;">Help build the future<br>of AI safety</h2>
+        <p class="careers-location reveal" style="transition-delay: 0.1s;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>San Francisco, USA</span> <span class="careers-location-sep" aria-hidden="true">·</span> <span>London &amp; Cambridge, UK</span></p>
         <div class="careers-roles">
           <div class="careers-role reveal" style="transition-delay: 0.15s;">
-            <h3 class="careers-role-title">Member of Technical Staff</h3>
-            <p class="careers-body">We're looking for technical staff with experience across the ML and alignment research stack: multi-GPU / HPC training and evals experience, deep familiarity with data-centric alignment methods, and an <em>insatiable desire to improve the outcomes of developing superintelligence.</em></p>
-            <div class="careers-buttons">
-              <a href="https://drive.google.com/file/d/1gMTTDFK97LT8nhwCj6-UmeDdaC-_p8rz/view?usp=sharing" target="_blank" rel="noopener" class="btn btn--outline">Job Details</a>
-              <a href="https://airtable.com/appuugUGFPJEy6XCX/pagVvTAIa81UxrEir/form" target="_blank" rel="noopener" class="btn btn--primary">Apply Now</a>
+            <h3 class="careers-role-title">IT &amp; Security Lead</h3>
+            <div class="careers-actions">
+              <a href="https://drive.google.com/file/d/1e1-ZjE_7nTFH1N5g852YLy4_5B5YKiNf/view?usp=sharing" target="_blank" rel="noopener" class="careers-link">Job Details<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12L12 4M12 4H5M12 4v7"/></svg></a>
+              <a href="https://tally.so/r/Nq0Lll" target="_blank" rel="noopener" class="btn btn--primary">Apply</a>
             </div>
           </div>
           <div class="careers-role reveal" style="transition-delay: 0.25s;">
             <h3 class="careers-role-title">Member of Staff, Operations</h3>
-            <p class="careers-body">We're also looking for someone to help run and scale Geodesic's operations.<br>See the job details for more.</p>
-            <div class="careers-buttons">
-              <a href="https://drive.google.com/file/d/1lsF4JPFAZdGKpaV5fyDA6Kr_juBiS7sY/view?usp=sharing" target="_blank" rel="noopener" class="btn btn--outline">Job Details</a>
-              <a href="https://tally.so/r/QoABGY" target="_blank" rel="noopener" class="btn btn--primary">Express Interest</a>
+            <div class="careers-actions">
+              <a href="https://drive.google.com/file/d/1gKf2bprlxEAHiZ1EBgHjpUAkjwFgNWBi/view?usp=share_link" target="_blank" rel="noopener" class="careers-link">Job Details<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12L12 4M12 4H5M12 4v7"/></svg></a>
+              <a href="https://tally.so/r/jexLla" target="_blank" rel="noopener" class="btn btn--primary">Apply</a>
+            </div>
+          </div>
+          <div class="careers-role reveal" style="transition-delay: 0.35s;">
+            <h3 class="careers-role-title">Member of Technical Staff</h3>
+            <div class="careers-actions">
+              <a href="https://drive.google.com/file/d/1gMTTDFK97LT8nhwCj6-UmeDdaC-_p8rz/view?usp=sharing" target="_blank" rel="noopener" class="careers-link">Job Details<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12L12 4M12 4H5M12 4v7"/></svg></a>
+              <a href="https://airtable.com/appuugUGFPJEy6XCX/pagVvTAIa81UxrEir/form" target="_blank" rel="noopener" class="btn btn--primary">Apply</a>
             </div>
           </div>
         </div>
