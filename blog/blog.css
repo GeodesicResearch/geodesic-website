@@ -469,22 +469,25 @@ summary:focus-visible {
 }
 
 .origin {
-  margin-top: 1.5rem;
-  padding: 0.75rem 1rem;
-  font-size: 0.92rem;
+  margin-top: 0.7rem;
+  font-size: 0.82rem;
   line-height: 1.55;
-  background: rgba(235, 227, 217, 0.5);
-  border-radius: 4px;
+  color: var(--text-muted);
 }
 
 .origin a {
-  font-weight: 600;
+  color: inherit;
   text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--text-muted) 40%, transparent);
   text-underline-offset: 0.18em;
 }
 
+.origin a:hover {
+  color: var(--accent);
+}
+
 .origin--end {
-  margin-top: 3rem;
+  margin-top: 2.5rem;
 }
 
 /* ========== CONTENTS ========== */

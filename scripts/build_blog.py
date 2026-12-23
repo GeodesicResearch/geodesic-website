@@ -10,6 +10,8 @@ the site. Rerun the script to pick up edits made on LessWrong.
 Per-post keys used here, in "posts" of writing_feed.json:
   slug     the page's address, /blog/<slug>/ (don't change it once published)
   summary  the sentence shown on the blog index and in link previews
+  origin   optional {name, url}, for a post that LessWrong itself crossposted
+           from somewhere else; the notices then name that place first
 
 A post that was never on LessWrong goes in the "local" map, keyed by slug, with
 "title", "date" (YYYY-MM-DD), "tag", "authors", "summary" and optionally
@@ -330,11 +332,18 @@ def lw_link(p, text):
     return f'<a href="{p["lw"]}" target="_blank" rel="noopener">{text}</a>'
 
 
+def origin_link(p):
+    o = p["meta"].get("origin")
+    if not o:
+        return lw_link(p, "LessWrong")
+    return f'<a href="{html.escape(o["url"])}" target="_blank" rel="noopener">{esc(o["name"])}</a>'
+
+
 def index_page(posts):
     rows = ""
     for p in posts:
         tag = p["meta"]["tag"]
-        source = f'\n              <p class="post-source">Originally posted on {lw_link(p, "LessWrong")}</p>' if p["lw"] else ""
+        source = f'\n              <p class="post-source">Originally posted on {origin_link(p)}</p>' if p["lw"] else ""
         rows += f'''          <article class="post-item" data-tag="{tag}">
             <div class="post-item-meta">
               {nice_date(p["date"])}
@@ -377,10 +386,13 @@ def post_page(p, newer, older):
     authors, affs = byline(p["meta"]["authors"])
     notice = end = ""
     if p["lw"]:
+        o = p["meta"].get("origin")
+        where = (f'{origin_link(p)} and crossposted to {lw_link(p, "LessWrong")}.' if o
+                 else f'{lw_link(p, "LessWrong")}.')
         notice = f'''
-      <p class="origin">This post was originally published on {lw_link(p, "LessWrong")}. Comments and discussion are there.</p>'''
+      <p class="origin">Originally published on {where}</p>'''
         end = f'''
-        <p class="origin origin--end">Originally published on LessWrong on {nice_date(p["date"])}. {lw_link(p, "Read the comments or reply there")}.</p>'''
+        <p class="origin origin--end">Originally published on {esc(o["name"]) if o else "LessWrong"} on {nice_date(p["date"])}. {lw_link(p, "Read the comments or reply on LessWrong" if o else "Read the comments or reply there")}.</p>'''
     top = min((lv for lv, _, _ in p["toc"]), default=2)
     entries = "".join(f'\n          <li class="toc-{lv - top}"><a href="#{i}">{esc(t)}</a></li>'
                       for lv, i, t in p["toc"] if lv - top < 2)
@@ -417,8 +429,9 @@ def post_page(p, newer, older):
       </article>
     </div>
   </main>'''
+    original = p["meta"].get("origin", {}).get("url") or p["lw"]
     # The original is the canonical copy of a mirrored post, so search engines don't see duplicates.
-    return page(p["title"], p["meta"]["summary"], p["path"], p["lw"] or SITE + p["path"], main,
+    return page(p["title"], p["meta"]["summary"], p["path"], original or SITE + p["path"], main,
                 head=head, og_type="article")
 
 

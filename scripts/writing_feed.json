@@ -4,6 +4,7 @@
   "include": {
     "qqyxTYssqLgFsjvJu": "Knowledge of graders… is a Geodesic and Arrow Research collaboration; Lennie Wells is not on the team list",
     "n5htoDGvKKJFAjji2": "Constitutional Midtraining is a Geodesic and University of Oxford paper (Cameron Tice, Puria Radmard); posted on Desiree Cho's account",
+    "nPGJiwAruxRJmpHoL": "Takeaways from… is Cameron Tice's post for the Geodesic Substack, listed by request; fetched by id because his account isn't in SOURCES",
     "5dJ2Bu9hZDQXxvADR": "Models probably should not know so much… is Cameron Tice's solo post on Geodesic's metagaming work, listed by request; fetched by id because his account isn't in SOURCES"
   },
   "exclude": {
@@ -24,6 +25,13 @@
     "David Demitri Africa": ["UK AI Security Institute"]
   },
   "posts": {
+    "nPGJiwAruxRJmpHoL": {
+      "slug": "takeaways-pretraining-data-misalignment",
+      "summary": "Our main updates from Anthropic’s work on pretraining and misalignment: goal-guarding can be seeded by pretraining alone, and stronger data filters are necessary but unlikely to be enough.",
+      "tag": "Conceptual",
+      "authors": ["Cameron Tice"],
+      "origin": {"name": "the Geodesic Substack", "url": "https://geodesicresearch.substack.com/p/takeaways-from-pretraining-data-can"}
+    },
     "sKL52JbkAx2Z2e2iW": {
       "slug": "rl-selection-verbalised-evaluation-awareness-olmo-3",
       "summary": "We find that one post-training dataset, precise instruction following, is likely part of why Olmo 3 so often verbalises evaluation awareness, and develop a framework for how RL selects for cognitive traits.",
