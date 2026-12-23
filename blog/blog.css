@@ -1,4 +1,5 @@
-/* Blog styles, shared by blog/index.html and every post. Colours, type, nav and footer match the homepage. */
+/* Blog styles, shared by blog/index.html and every post. Type, colours, nav and footer match the homepage,
+   but the background is pure white so that figures blend into the page. */
 *, *::before, *::after {
   margin: 0;
   padding: 0;
@@ -6,7 +7,7 @@
 }
 
 :root {
-  --bg: #FAFAFA;
+  --bg: #FFFFFF;
   --bg-warm: #EBE3D9;
   --text: #1A1A1A;
   --text-muted: #6E4C4B;
@@ -61,7 +62,7 @@ nav {
 }
 
 nav.scrolled {
-  background: rgba(250, 250, 250, 0.95);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 1px 0 rgba(0,0,0,0.06);
