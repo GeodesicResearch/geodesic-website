@@ -8,7 +8,8 @@ work but has an outside co-author); "include" posts are fetched by id, so
 they may be on any LessWrong account. Posts are pulled from the SOURCES users'
 LessWrong pages (including posts they co-author), newest first. Tags, full bylines,
 affiliations and linked papers come from scripts/writing_feed.json, which
-must have an entry for every post that is listed.
+must have an entry for every post that is listed. Titles link to the post's
+page on the blog, so run scripts/build_blog.py as well.
 
     python3 scripts/update_writing_feed.py            # rewrite index.html
     python3 scripts/update_writing_feed.py --dry-run  # print the kept/dropped posts
@@ -140,7 +141,7 @@ def render(p):
               <span class="writing-tag writing-tag--{m["tag"].lower()}">{m["tag"]}</span>
             </div>
             <div class="writing-main">
-              <h3 class="writing-title"><a href="https://www.lesswrong.com/posts/{p["_id"]}/{p["slug"]}" target="_blank" rel="noopener">{esc(p["title"])}</a></h3>
+              <h3 class="writing-title"><a href="/blog/{m["slug"]}/">{esc(p["title"])}</a></h3>
               <p class="writing-by">{authors}</p>
               <p class="writing-aff">{affs}</p>
             </div>{artifact}
@@ -154,13 +155,13 @@ def main():
     kept = [p for p in posts if keep(p)]
     for p in posts:
         print(("keep " if keep(p) else "drop ") + p["postedAt"][:10], p["title"][:60], "-", ", ".join(lw_authors(p)))
-    missing = [p for p in kept if p["_id"] not in META["posts"]]
+    missing = [p for p in kept if not META["posts"].get(p["_id"], {}).get("slug")]
     for p in kept:
         t = META["posts"].get(p["_id"], {}).get("tag")
         if t is not None and t not in META["tags"]:
             sys.exit(f"bad tag {t!r} for {p['title']}")
     if missing:
-        sys.exit("Add these posts to scripts/writing_feed.json (tag, authors, artifact):\n" +
+        sys.exit("Add these posts to scripts/writing_feed.json (slug, summary, tag, authors, artifact):\n" +
                  "\n".join(f'  {p["_id"]}  {p["title"]}  [{", ".join(lw_authors(p))}]' for p in missing))
     if dry:
         return
