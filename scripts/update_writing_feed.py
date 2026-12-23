@@ -165,6 +165,10 @@ def main():
                  "\n".join(f'  {p["_id"]}  {p["title"]}  [{", ".join(lw_authors(p))}]' for p in missing))
     if dry:
         return
+    for slug, m in META.get("local", {}).items():  # posts that were never on LessWrong
+        META["posts"][slug] = {**m, "slug": slug}
+        kept.append({"_id": slug, "title": m["title"], "postedAt": m["date"]})
+    kept.sort(key=lambda p: p["postedAt"], reverse=True)
     rows = [render(p) for p in kept]
     body = "".join(rows[:VISIBLE])  # VISIBLE=None keeps every post visible
     if VISIBLE is not None and rows[VISIBLE:]:

@@ -1,4 +1,4 @@
-// Nav, the index's type filter, and a post's contents list and wide formulas.
+// Nav, and a post's contents list and wide formulas.
 (function () {
   const nav = document.getElementById('nav');
   const toggle = document.getElementById('navToggle');
@@ -9,33 +9,6 @@
   toggle.addEventListener('click', () => {
     toggle.setAttribute('aria-expanded', links.classList.toggle('open'));
   });
-
-  const filters = document.getElementById('filters');
-  if (filters) {
-    const chips = [...filters.querySelectorAll('.chip')];
-    const items = [...document.querySelectorAll('.post-item')];
-    const count = document.getElementById('filterCount');
-    const apply = (tag) => {
-      if (!chips.some((c) => c.dataset.filter === tag)) tag = '';
-      chips.forEach((c) => c.setAttribute('aria-pressed', c.dataset.filter === tag));
-      items.forEach((i) => { i.hidden = tag !== '' && i.dataset.tag !== tag; });
-      const n = items.filter((i) => !i.hidden).length;
-      count.textContent = n + (n === 1 ? ' post' : ' posts');
-    };
-    const fromHash = () => {
-      const h = location.hash.slice(1).toLowerCase();
-      const chip = chips.find((c) => c.dataset.filter.toLowerCase() === h);
-      apply(chip ? chip.dataset.filter : '');
-    };
-    chips.forEach((c) => c.addEventListener('click', () => {
-      const h = c.dataset.filter.toLowerCase();
-      history.replaceState(null, '', h ? '#' + h : location.pathname);
-      apply(c.dataset.filter);
-    }));
-    window.addEventListener('hashchange', fromHash);
-    filters.hidden = false;
-    fromHash();
-  }
 
   const toc = document.getElementById('toc');
   if (toc) {

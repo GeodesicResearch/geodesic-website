@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Build the blog: blog/index.html and one page per post.
+"""Build the article pages, blog/<slug>/index.html, one per post.
+
+The homepage's Research section is their index: scripts/update_writing_feed.py
+writes that list, and its titles link here. Run both after changing a post.
 
 By default an entry mirrors a LessWrong post. The posts are the ones the
 homepage feed lists (same rule, same scripts/writing_feed.json), so listing a
@@ -9,7 +12,7 @@ the site. Rerun the script to pick up edits made on LessWrong.
 
 Per-post keys used here, in "posts" of writing_feed.json:
   slug     the page's address, /blog/<slug>/ (don't change it once published)
-  summary  the sentence shown on the blog index and in link previews
+  summary  the sentence shown in link previews
   origin   optional {name, url}, for a post that LessWrong itself crossposted
            from somewhere else; the notices then name that place first
 
@@ -257,7 +260,6 @@ LOGO_NAV = '''  <nav id="nav">
     <ul class="nav-links" id="navLinks">
       <li><a href="/#about">About</a></li>
       <li><a href="/#research">Research</a></li>
-      <li><a href="/blog/"{current}>Blog</a></li>
       <li><a href="/#advisors">Mentors</a></li>
       <li><a href="/#careers">Careers</a></li>
     </ul>
@@ -275,7 +277,7 @@ def footer():
     return "  " + s[s.index("<footer>"):s.index("</footer>") + len("</footer>")]
 
 
-def page(title, description, path, canonical, main, current="", head="", og_type="website"):
+def page(title, description, path, canonical, main, head):
     t, d = esc(title), html.escape(description)
     return f'''<!DOCTYPE html>
 <html lang="en">
@@ -286,7 +288,7 @@ def page(title, description, path, canonical, main, current="", head="", og_type
   <title>{t} | Geodesic Research</title>
   <meta name="description" content="{d}">
   <link rel="canonical" href="{canonical}">
-  <meta property="og:type" content="{og_type}">
+  <meta property="og:type" content="article">
   <meta property="og:site_name" content="Geodesic Research">
   <meta property="og:title" content="{t}">
   <meta property="og:description" content="{d}">
@@ -303,7 +305,7 @@ def page(title, description, path, canonical, main, current="", head="", og_type
   <link rel="stylesheet" href="/blog/blog.css">
 </head>
 <body>
-{LOGO_NAV.replace("{current}", current)}
+{LOGO_NAV}
 
 {main}
 
@@ -339,48 +341,6 @@ def origin_link(p):
     return f'<a href="{html.escape(o["url"])}" target="_blank" rel="noopener">{esc(o["name"])}</a>'
 
 
-def index_page(posts):
-    rows = ""
-    for p in posts:
-        tag = p["meta"]["tag"]
-        source = f'\n              <p class="post-source">Originally posted on {origin_link(p)}</p>' if p["lw"] else ""
-        rows += f'''          <article class="post-item" data-tag="{tag}">
-            <div class="post-item-meta">
-              {nice_date(p["date"])}
-              <span class="tag tag--{tag.lower()}">{tag}</span>
-            </div>
-            <div>
-              <h2 class="post-item-title"><a href="{p["path"]}">{esc(p["title"])}</a></h2>
-              <p class="post-item-summary">{esc(p["meta"]["summary"])}</p>
-              <p class="post-item-by">{esc_names(p)}</p>{source}
-            </div>
-            {artifact_link(p, "artifact")}
-          </article>
-'''
-    used = [t for t in META["tags"] if any(p["meta"]["tag"] == t for p in posts)]
-    chips = "".join(f'\n        <button type="button" class="chip" data-filter="{t}" aria-pressed="false">{t}</button>' for t in used)
-    main = f'''  <main class="blog-index">
-    <header class="index-head">
-      <h1>Blog</h1>
-      <p>Research, conceptual work and strategy from the Geodesic team. Most entries were first posted on LessWrong and are mirrored here in full.</p>
-    </header>
-    <div class="filters" id="filters" role="group" aria-label="Filter posts by type" hidden>
-        <button type="button" class="chip" data-filter="" aria-pressed="true">All posts</button>{chips}
-        <span class="filter-count" id="filterCount" role="status"></span>
-    </div>
-    <div class="post-list">
-{rows}    </div>
-  </main>'''
-    return page("Blog", "Research, conceptual work and strategy on alignment pretraining, midtraining and "
-                "reinforcement learning from the Geodesic Research team.", "/blog/", f"{SITE}/blog/", main,
-                current=' aria-current="page"')
-
-
-def esc_names(p):
-    names = [esc(e if isinstance(e, str) else e["name"]) for e in p["meta"]["authors"]]
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
-
-
 def post_page(p, newer, older):
     tag = p["meta"]["tag"]
     authors, affs = byline(p["meta"]["authors"])
@@ -409,7 +369,7 @@ def post_page(p, newer, older):
         head += f"  <style>{p['math']}</style>\n"
     main = f'''  <main class="post">
     <header class="post-head">
-      <a class="back" href="/blog/">&larr; All posts</a>
+      <a class="back" href="/#research">&larr; All posts</a>
       <h1>{esc(p["title"])}</h1>
       <p class="post-by">{authors}</p>
       <p class="post-aff">{affs}</p>
@@ -431,8 +391,7 @@ def post_page(p, newer, older):
   </main>'''
     original = p["meta"].get("origin", {}).get("url") or p["lw"]
     # The original is the canonical copy of a mirrored post, so search engines don't see duplicates.
-    return page(p["title"], p["meta"]["summary"], p["path"], original or SITE + p["path"], main,
-                head=head, og_type="article")
+    return page(p["title"], p["meta"]["summary"], p["path"], original or SITE + p["path"], main, head)
 
 
 def fill(e, pages):
@@ -476,7 +435,7 @@ def load_posts():
 
 def main():
     posts = load_posts()
-    files = {BLOG / "index.html": index_page(posts)}
+    files = {}
     for i, p in enumerate(posts):
         files[BLOG / p["slug"] / "index.html"] = post_page(p, posts[i - 1] if i else None,
                                                            posts[i + 1] if i + 1 < len(posts) else None)
