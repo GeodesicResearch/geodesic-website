@@ -1,6 +1,6 @@
 {
-  "_readme": "Metadata for scripts/update_writing_feed.py and scripts/build_articles.py, which LessWrong cannot supply. 'roster' gives each person's default affiliation(s). 'include' and 'exclude' map a post id to the reason it is forced in or out of the feed regardless of who wrote it. 'posts' is keyed by LessWrong post id: 'tag' is Empirics, Conceptual or Strategy; 'authors' is the full byline in order (a name, or {name, aff} to override the roster for that post); 'artifact' is an optional linked paper or other output; 'slug' and 'summary' are the address and link-preview description of the post's page under /articles/. 'local' holds articles that were never on LessWrong (see scripts/build_articles.py).",
-  "tags": ["Empirics", "Conceptual", "Strategy"],
+  "_readme": "Metadata for scripts/update_writing_feed.py and scripts/build_articles.py, which LessWrong cannot supply. 'roster' gives each person's default affiliation(s). 'include' and 'exclude' map a post id to the reason it is forced in or out of the feed regardless of who wrote it. 'posts' is keyed by LessWrong post id: 'tag' is Empirics (our own experiments), Conceptual (defining ideas and framing research questions), Perspectives (our take on others' findings, or recommendations to labs) or Strategy (how Geodesic and the field operate); 'authors' is the full byline in order (a name, or {name, aff} to override the roster for that post); 'artifact' is an optional linked paper or other output; 'slug' and 'summary' are the address and link-preview description of the post's page under /articles/. 'local' holds articles that were never on LessWrong (see scripts/build_articles.py).",
+  "tags": ["Empirics", "Conceptual", "Perspectives", "Strategy"],
   "include": {
     "qqyxTYssqLgFsjvJu": "Knowledge of graders… is a Geodesic and Arrow Research collaboration; Lennie Wells is not on the team list",
     "n5htoDGvKKJFAjji2": "Constitutional Midtraining is a Geodesic and University of Oxford paper (Cameron Tice, Puria Radmard); posted on Desiree Cho's account",
@@ -28,7 +28,7 @@
     "nPGJiwAruxRJmpHoL": {
       "slug": "takeaways-pretraining-data-misalignment",
       "summary": "Our main updates from Anthropic’s work on pretraining and misalignment: goal-guarding can be seeded by pretraining alone, and stronger data filters are necessary but unlikely to be enough.",
-      "tag": "Conceptual",
+      "tag": "Perspectives",
       "authors": ["Cameron Tice"],
       "origin": {"name": "the Geodesic Substack", "url": "https://geodesicresearch.substack.com/p/takeaways-from-pretraining-data-can"}
     },
@@ -46,7 +46,7 @@
     "5dJ2Bu9hZDQXxvADR": {
       "slug": "filtering-training-and-evaluation-details",
       "summary": "Why labs should consider filtering details of specific training environments, evaluations and oversight mechanisms out of pretraining data for potentially dangerous models.",
-      "tag": "Conceptual",
+      "tag": "Perspectives",
       "authors": ["Cameron Tice"]
     },
     "n5htoDGvKKJFAjji2": {

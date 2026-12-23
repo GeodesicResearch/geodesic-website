@@ -232,6 +232,7 @@ summary:focus-visible {
 
 .tag--empirics { --tag: var(--accent); }
 .tag--conceptual { --tag: #3f5a6e; }
+.tag--perspectives { --tag: #75486f; }
 .tag--strategy { --tag: #8a5a12; }
 
 .artifact {
