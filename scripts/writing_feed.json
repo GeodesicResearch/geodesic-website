@@ -1,5 +1,5 @@
 {
-  "_readme": "Metadata for scripts/update_writing_feed.py, which LessWrong cannot supply. 'roster' gives each person's default affiliation(s). 'include' and 'exclude' map a post id to the reason it is forced in or out of the feed regardless of who wrote it. 'posts' is keyed by LessWrong post id: 'tag' is Empirics, Conceptual or Strategy; 'authors' is the full byline in order (a name, or {name, aff} to override the roster for that post); 'artifact' is an optional linked paper or other output.",
+  "_readme": "Metadata for scripts/update_writing_feed.py and scripts/build_blog.py, which LessWrong cannot supply. 'roster' gives each person's default affiliation(s). 'include' and 'exclude' map a post id to the reason it is forced in or out of the feed regardless of who wrote it. 'posts' is keyed by LessWrong post id: 'tag' is Empirics, Conceptual or Strategy; 'authors' is the full byline in order (a name, or {name, aff} to override the roster for that post); 'artifact' is an optional linked paper or other output; 'slug' and 'summary' are the post's address and description on the blog. 'local' holds blog posts that were never on LessWrong (see scripts/build_blog.py).",
   "tags": ["Empirics", "Conceptual", "Strategy"],
   "include": {
     "qqyxTYssqLgFsjvJu": "Knowledge of graders… is a Geodesic and Arrow Research collaboration; Lennie Wells is not on the team list",
@@ -25,6 +25,8 @@
   },
   "posts": {
     "sKL52JbkAx2Z2e2iW": {
+      "slug": "rl-selection-verbalised-evaluation-awareness-olmo-3",
+      "summary": "We find that one post-training dataset, precise instruction following, is likely part of why Olmo 3 so often verbalises evaluation awareness, and develop a framework for how RL selects for cognitive traits.",
       "tag": "Empirics",
       "authors": [
         "Edward James Young", "Cameron Tice", "Nathalie Kirch", "Kyle O'Brien",
@@ -34,10 +36,14 @@
       "artifact": {"kind": "paper", "label": "Paper", "url": "https://www.alphaxiv.org/abs/2612.02221"}
     },
     "5dJ2Bu9hZDQXxvADR": {
+      "slug": "filtering-training-and-evaluation-details",
+      "summary": "Why labs should consider filtering details of specific training environments, evaluations and oversight mechanisms out of pretraining data for potentially dangerous models.",
       "tag": "Conceptual",
       "authors": ["Cameron Tice"]
     },
     "n5htoDGvKKJFAjji2": {
+      "slug": "constitutional-midtraining",
+      "summary": "Midtraining 120B models on documents based on Anthropic’s Constitution improves alignment generalisation and durability, and the presence of that content matters more than its structure.",
       "tag": "Empirics",
       "authors": [
         {"name": "Desiree Cho", "aff": ["University of Oxford"]},
@@ -51,6 +57,8 @@
       "artifact": {"kind": "paper", "label": "Paper", "url": "https://www.alphaxiv.org/abs/2607.26654"}
     },
     "qqyxTYssqLgFsjvJu": {
+      "slug": "knowledge-of-graders",
+      "summary": "Models taught how specific graders work go on to reason about those graders during RL, and generalise to optimising held-out environments whose graders they had only read about.",
       "tag": "Empirics",
       "authors": [
         {"name": "Lennie Wells", "aff": ["Arrow Research"]},
@@ -58,6 +66,8 @@
       ]
     },
     "HwdXDoCH7KXdKsz7k": {
+      "slug": "filtering-subversion-relevant-information",
+      "summary": "We pretrain 30B models from scratch with and without subversion-relevant documents. The filtered models know far less about subversion while keeping their general capabilities.",
       "tag": "Empirics",
       "authors": [
         "Kyle O'Brien",
@@ -67,10 +77,14 @@
       ]
     },
     "aCGx79eGafwDcXEgf": {
+      "slug": "reducing-the-resource-gap",
+      "summary": "What we learned from buying compute as an independent AI safety organisation, and how philanthropic funders can help close the gap with frontier labs.",
       "tag": "Strategy",
       "authors": ["Alexandra Narin", "Kyle O'Brien", "Puria Radmard"]
     },
     "o4Jmyn25TWm8jRAy8": {
+      "slug": "inoculation-midtraining",
+      "summary": "Midtraining a model to associate misalignment with a special quarantine token can limit how far misalignment generalises after post-training, though the technique is sensitive and mostly underperforms inoculation prompting.",
       "tag": "Empirics",
       "authors": [
         "Kyle O'Brien", "Edward James Young", "Puria Radmard", "Nathalie Kirch", "Cameron Tice",
@@ -79,18 +93,26 @@
       "artifact": {"kind": "paper", "label": "Paper", "url": "https://www.alphaxiv.org/abs/2609.15886"}
     },
     "5KHLQkW8M87FzbM5a": {
+      "slug": "why-study-proto-training-gaming",
+      "summary": "What we mean by proto-training gaming, and why we focus on it when studying how alignment holds up under reinforcement learning. The second of two companion posts.",
       "tag": "Conceptual",
       "authors": ["Puria Radmard", "Edward James Young", "Cameron Tice"]
     },
     "nhjkHsppEk98xxmPe": {
+      "slug": "why-study-pre-rl-checkpoints",
+      "summary": "What we mean by a model’s pre-RL alignment checkpoint, why we focus on the training stages before RL, and how that view might be wrong. The first of two companion posts.",
       "tag": "Conceptual",
       "authors": ["Edward James Young", "Puria Radmard", "Cameron Tice"]
     },
     "xBbYGer8w45kxkaWr": {
+      "slug": "announcing-geodesic-research",
+      "summary": "Our research agenda and theory of change: developing the science of robustly aligned initialisations for reinforcement learning.",
       "tag": "Strategy",
       "authors": ["Puria Radmard", "Cameron Tice", "Alexandra Narin", "Edward James Young", "Kyle O'Brien"]
     },
     "TcfyGD2aKdZ7Rt3hk": {
+      "slug": "alignment-pretraining",
+      "summary": "Models pretrained on text about misaligned AIs become less aligned, and synthetic documents about well-behaved AIs make them more aligned. Both effects persist through post-training.",
       "tag": "Empirics",
       "authors": [
         "Cameron Tice",
@@ -102,5 +124,6 @@
       ],
       "artifact": {"kind": "paper", "label": "Paper", "url": "https://www.alphaxiv.org/abs/2601.10160"}
     }
-  }
+  },
+  "local": {}
 }
