@@ -25,6 +25,7 @@ LessWrong notice.
     python3 scripts/build_articles.py --dry-run  # convert everything, write nothing
 """
 import datetime
+import hashlib
 import html
 import math
 import re
@@ -277,6 +278,11 @@ def footer():
     return "  " + s[s.index("<footer>"):s.index("</footer>") + len("</footer>")]
 
 
+def asset(name):
+    """A file's address with its content hash, so a change isn't hidden by a cached copy."""
+    return f"/articles/{name}?v={hashlib.sha256((ARTICLES / name).read_bytes()).hexdigest()[:8]}"
+
+
 def page(title, description, path, canonical, main, head):
     t, d = esc(title), html.escape(description)
     return f'''<!DOCTYPE html>
@@ -302,7 +308,7 @@ def page(title, description, path, canonical, main, head):
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Karla:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/articles/articles.css">
+  <link rel="stylesheet" href="{asset("articles.css")}">
 </head>
 <body>
 {LOGO_NAV}
@@ -311,7 +317,7 @@ def page(title, description, path, canonical, main, head):
 
 {footer()}
 
-  <script src="/articles/articles.js"></script>
+  <script src="{asset("articles.js")}"></script>
 </body>
 </html>
 '''
